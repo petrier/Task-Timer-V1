@@ -85,6 +85,7 @@ class TaskTimerRow {
 
 	setRunningState(running) {
 		this.isRunning = running;
+		this.el.classList.toggle("task-row--running", running);
 		this.startBtn.disabled = running;
 		this.stopBtn.disabled = !running;
 		this.endBtn.disabled = running;
