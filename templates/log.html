@@ -3,13 +3,13 @@
 <h2>Task Log</h2>
 
 {% if not projects %}
-<p>No projects or tasks recorded yet.</p>
+<p class="muted">No projects or tasks recorded yet.</p>
 {% endif %}
 
 {% for project in projects %}
 <section class="log-project">
   <h3>
-    <a href="{{ url_for('project_log_view', project_id=project.id) }}">{{ project.name }}</a>
+    <a href="{{ url_for('project_log_view', project_id=project.id) }}" class="project-link">{{ project.name }}</a>
   </h3>
   {% with tasks=project.tasks %}
     {% include '_task_table.html' %}

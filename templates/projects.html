@@ -14,7 +14,7 @@
 
 <form method="POST" action="{{ url_for('create_project') }}" class="inline-form">
   <input type="text" name="name" placeholder="New project name" required />
-  <button type="submit">Create project</button>
+  <button type="submit" class="btn btn-coral">Create project</button>
 </form>
 
 <table class="data-table">
@@ -29,7 +29,7 @@
   {% for p in projects %}
   <tr>
     <td>{{ p.id }}</td>
-    <td><a href="{{ url_for('project_log_view', project_id=p.id) }}">{{ p.name }}</a></td>
+    <td><a href="{{ url_for('project_log_view', project_id=p.id) }}" class="project-link">{{ p.name }}</a></td>
     <td>{{ p.created_at[:19] if p.created_at else '-' }}</td>
     <td>{{ p.status }}</td>
     <td>{{ p.task_count }}</td>
@@ -38,7 +38,7 @@
       <form method="POST" action="{{ url_for('delete_project') }}" style="display: inline"
             onsubmit="return confirm('Delete this project?');">
         <input type="hidden" name="project_id" value="{{ p.id }}" />
-        <button type="submit">Delete</button>
+        <button type="submit" class="btn btn-ghost">Delete</button>
       </form>
       {% else %}
       <span class="muted">Has tasks</span>

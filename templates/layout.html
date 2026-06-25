@@ -2,7 +2,14 @@
 <html lang="en">
 	<head>
 		<meta charset="UTF-8" />
+		<meta name="viewport" content="width=device-width, initial-scale=1.0" />
 		<title>Timer</title>
+		<link rel="preconnect" href="https://fonts.googleapis.com" />
+		<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+		<link
+			href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap"
+			rel="stylesheet"
+		/>
 		<link
 			rel="stylesheet"
 			href="{{ url_for('static', filename='css/style.css') }}"
@@ -11,9 +18,9 @@
 	</head>
 	<body>
 		<nav>
-			<a href="{{ url_for('index') }}">Timer</a> |
-			<a href="{{ url_for('projects_view') }}">Projects</a> |
-			<a href="{{ url_for('log_view') }}">Task Log</a>
+			<a href="{{ url_for('index') }}" class="nav-link{% if request.endpoint == 'index' %} nav-link--active{% endif %}">Timer</a>
+			<a href="{{ url_for('projects_view') }}" class="nav-link{% if request.endpoint in ('projects_view', 'create_project', 'delete_project') %} nav-link--active{% endif %}">Projects</a>
+			<a href="{{ url_for('log_view') }}" class="nav-link{% if request.endpoint in ('log_view', 'project_log_view', 'delete_task') %} nav-link--active{% endif %}">Task Log</a>
 		</nav>
 		<main>
 			{% block content %}{% endblock %}
