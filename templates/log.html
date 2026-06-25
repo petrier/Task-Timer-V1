@@ -8,39 +8,12 @@
 
 {% for project in projects %}
 <section class="log-project">
-  <h3>{{ project.name }}</h3>
-  {% if project.tasks %}
-  <table class="data-table">
-    <tr>
-      <th>ID</th>
-      <th>Task</th>
-      <th>Start</th>
-      <th>End</th>
-      <th>Total Time</th>
-      <th>Status</th>
-      <th>Actions</th>
-    </tr>
-    {% for t in project.tasks %}
-    <tr>
-      <td>{{ t.task_id }}</td>
-      <td>{{ t.task_name }}</td>
-      <td>{{ t.start_time[:19] if t.start_time else '-' }}</td>
-      <td>{{ t.end_time[:19] if t.end_time else '-' }}</td>
-      <td>{{ t.total_seconds | duration }}</td>
-      <td>{{ t.status }}</td>
-      <td>
-        <form method="POST" action="{{ url_for('delete_task') }}" style="display: inline"
-              onsubmit="return confirm('Delete this task and its time entries?');">
-          <input type="hidden" name="task_id" value="{{ t.task_id }}" />
-          <button type="submit">Delete</button>
-        </form>
-      </td>
-    </tr>
-    {% endfor %}
-  </table>
-  {% else %}
-  <p class="muted">No tasks for this project.</p>
-  {% endif %}
+  <h3>
+    <a href="{{ url_for('project_log_view', project_id=project.id) }}">{{ project.name }}</a>
+  </h3>
+  {% with tasks=project.tasks %}
+    {% include '_task_table.html' %}
+  {% endwith %}
 </section>
 {% endfor %}
 {% endblock %}

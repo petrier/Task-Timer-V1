@@ -155,3 +155,19 @@ button:disabled {
     color: #888;
     font-size: 0.9em;
 }
+
+.breadcrumb {
+    margin-bottom: 8px;
+    font-size: 0.9em;
+}
+
+.log-project h3 a,
+.data-table a {
+    color: inherit;
+    text-decoration: none;
+}
+
+.log-project h3 a:hover,
+.data-table a:hover {
+    text-decoration: underline;
+}

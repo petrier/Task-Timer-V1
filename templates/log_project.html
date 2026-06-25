@@ -1,0 +1,12 @@
+{% extends 'layout.html' %}
+{% block content %}
+<p class="breadcrumb">
+  <a href="{{ url_for('log_view') }}">Task Log</a> / {{ project.name }}
+</p>
+
+<h2>{{ project.name }}</h2>
+
+{% with tasks=project.tasks, project_id=project.id %}
+  {% include '_task_table.html' %}
+{% endwith %}
+{% endblock %}

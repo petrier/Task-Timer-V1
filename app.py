@@ -87,6 +87,46 @@ def get_active_projects():
     return projects
 
 
+TASKS_LOG_QUERY = """
+    SELECT
+        p.id AS project_id,
+        p.name AS project_name,
+        t.id AS task_id,
+        t.name AS task_name,
+        t.start_time,
+        t.end_time,
+        t.total_seconds,
+        t.status
+    FROM projects p
+    LEFT JOIN tasks t ON t.project_id = p.id
+    {where}
+    ORDER BY p.name, t.id DESC
+"""
+
+
+def group_tasks_by_project(rows):
+    projects = {}
+    for row in rows:
+        pid = row['project_id']
+        if pid not in projects:
+            projects[pid] = {"id": pid, "name": row['project_name'], "tasks": []}
+        if row['task_id'] is not None:
+            projects[pid]['tasks'].append(dict(row))
+    return list(projects.values())
+
+
+def fetch_log_projects(project_id=None):
+    conn = get_db()
+    cur = conn.cursor()
+    if project_id is not None:
+        cur.execute(TASKS_LOG_QUERY.format(where="WHERE p.id = ?"), (project_id,))
+    else:
+        cur.execute(TASKS_LOG_QUERY.format(where=""))
+    rows = cur.fetchall()
+    conn.close()
+    return group_tasks_by_project(rows)
+
+
 @app.route('/')
 def index():
     return render_template('index.html', projects=get_active_projects())
@@ -214,45 +254,30 @@ def end_task():
 
 @app.route('/log')
 def log_view():
-    conn = get_db()
-    cur = conn.cursor()
-    cur.execute("""
-        SELECT
-            p.id AS project_id,
-            p.name AS project_name,
-            t.id AS task_id,
-            t.name AS task_name,
-            t.start_time,
-            t.end_time,
-            t.total_seconds,
-            t.status
-        FROM projects p
-        LEFT JOIN tasks t ON t.project_id = p.id
-        ORDER BY p.name, t.id DESC
-    """)
-    rows = cur.fetchall()
-    conn.close()
+    return render_template('log.html', projects=fetch_log_projects())
 
-    projects = {}
-    for row in rows:
-        pid = row['project_id']
-        if pid not in projects:
-            projects[pid] = {"id": pid, "name": row['project_name'], "tasks": []}
-        if row['task_id'] is not None:
-            projects[pid]['tasks'].append(dict(row))
 
-    return render_template('log.html', projects=list(projects.values()))
+@app.route('/log/project/<int:project_id>')
+def project_log_view(project_id):
+    projects = fetch_log_projects(project_id)
+    if not projects:
+        flash('Project not found.', 'error')
+        return redirect(url_for('log_view'))
+    return render_template('log_project.html', project=projects[0])
 
 
 @app.route('/delete_task', methods=['POST'])
 def delete_task():
     task_id = request.form.get('task_id')
+    project_id = request.form.get('project_id')
     conn = get_db()
     cur = conn.cursor()
     cur.execute("DELETE FROM time_entries WHERE task_id = ?", (task_id,))
     cur.execute("DELETE FROM tasks WHERE id = ?", (task_id,))
     conn.commit()
     conn.close()
+    if project_id:
+        return redirect(url_for('project_log_view', project_id=project_id))
     return redirect(url_for('log_view'))
 
 

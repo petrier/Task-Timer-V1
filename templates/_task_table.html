@@ -1,0 +1,35 @@
+{% if tasks %}
+<table class="data-table">
+  <tr>
+    <th>ID</th>
+    <th>Task</th>
+    <th>Start</th>
+    <th>End</th>
+    <th>Total Time</th>
+    <th>Status</th>
+    <th>Actions</th>
+  </tr>
+  {% for t in tasks %}
+  <tr>
+    <td>{{ t.task_id }}</td>
+    <td>{{ t.task_name }}</td>
+    <td>{{ t.start_time[:19] if t.start_time else '-' }}</td>
+    <td>{{ t.end_time[:19] if t.end_time else '-' }}</td>
+    <td>{{ t.total_seconds | duration }}</td>
+    <td>{{ t.status }}</td>
+    <td>
+      <form method="POST" action="{{ url_for('delete_task') }}" style="display: inline"
+            onsubmit="return confirm('Delete this task and its time entries?');">
+        <input type="hidden" name="task_id" value="{{ t.task_id }}" />
+        {% if project_id %}
+        <input type="hidden" name="project_id" value="{{ project_id }}" />
+        {% endif %}
+        <button type="submit">Delete</button>
+      </form>
+    </td>
+  </tr>
+  {% endfor %}
+</table>
+{% else %}
+<p class="muted">No tasks for this project.</p>
+{% endif %}
