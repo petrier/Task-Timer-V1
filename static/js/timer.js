@@ -33,6 +33,12 @@ class TaskTimerRow {
 		this.projectSelect.addEventListener("change", () => this.onProjectChange());
 		this.createProjectBtn.addEventListener("click", () => this.createProject());
 		this.cancelProjectBtn.addEventListener("click", () => this.hideNewProjectForm());
+		this.taskNameInput.addEventListener("keydown", (e) => {
+			if (e.key === "Enter") {
+				e.preventDefault();
+				if (!this.isRunning) this.start();
+			}
+		});
 	}
 
 	onProjectChange() {
