@@ -1,0 +1,54 @@
+{% extends 'layout.html' %}
+{% block content %}
+<h2>Projects</h2>
+
+{% with messages = get_flashed_messages(with_categories=true) %}
+  {% if messages %}
+    <ul class="flash-messages">
+      {% for category, message in messages %}
+        <li class="flash-{{ category }}">{{ message }}</li>
+      {% endfor %}
+    </ul>
+  {% endif %}
+{% endwith %}
+
+<form method="POST" action="{{ url_for('create_project') }}" class="inline-form">
+  <input type="text" name="name" placeholder="New project name" required />
+  <button type="submit">Create project</button>
+</form>
+
+<table class="data-table">
+  <tr>
+    <th>ID</th>
+    <th>Name</th>
+    <th>Created</th>
+    <th>Status</th>
+    <th>Tasks</th>
+    <th>Actions</th>
+  </tr>
+  {% for p in projects %}
+  <tr>
+    <td>{{ p.id }}</td>
+    <td>{{ p.name }}</td>
+    <td>{{ p.created_at[:19] if p.created_at else '-' }}</td>
+    <td>{{ p.status }}</td>
+    <td>{{ p.task_count }}</td>
+    <td>
+      {% if p.task_count == 0 %}
+      <form method="POST" action="{{ url_for('delete_project') }}" style="display: inline"
+            onsubmit="return confirm('Delete this project?');">
+        <input type="hidden" name="project_id" value="{{ p.id }}" />
+        <button type="submit">Delete</button>
+      </form>
+      {% else %}
+      <span class="muted">Has tasks</span>
+      {% endif %}
+    </td>
+  </tr>
+  {% else %}
+  <tr>
+    <td colspan="6">No projects yet. Create one above or from the timer page.</td>
+  </tr>
+  {% endfor %}
+</table>
+{% endblock %}
