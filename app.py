@@ -3,15 +3,18 @@ from datetime import datetime, timezone
 import sqlite3
 import os
 
-BASE_DIR = os.path.dirname(os.path.abspath(__file__))       # BASE_DIR is the directory where app.py is located
-DB_PATH = os.path.join(BASE_DIR, 'database', 'timer.db')    # DB_PATH is the full path to the SQLite database file
-os.makedirs(os.path.dirname(DB_PATH), exist_ok=True)        # Ensure the directory for the database exists
+# Single-file Flask app: SQLite persistence, server-rendered log/projects pages,
+# JSON endpoints for the live timer UI (static/js/timer.js).
 
-app = Flask(__name__, template_folder='templates', static_folder='static')  # Create a Flask application instance with specified templates and static folders
-app.secret_key = os.environ.get('SECRET_KEY', 'dev-secret-key')             
+BASE_DIR = os.path.dirname(os.path.abspath(__file__))
+DB_PATH = os.path.join(BASE_DIR, 'database', 'timer.db')
+os.makedirs(os.path.dirname(DB_PATH), exist_ok=True)
+
+app = Flask(__name__, template_folder='templates', static_folder='static')
+app.secret_key = os.environ.get('SECRET_KEY', 'dev-secret-key')
 
 
-def format_duration(seconds):                           # function to format a duration in seconds into a string in the format HH:MM:SS
+def format_duration(seconds):
     if not seconds:
         return "00:00:00"
     seconds = int(seconds)
@@ -20,17 +23,20 @@ def format_duration(seconds):                           # function to format a d
     return f"{hours:02}:{minutes:02}:{sec:02}"
 
 
-app.jinja_env.filters['duration'] = format_duration     
+app.jinja_env.filters['duration'] = format_duration
 
-def get_db():                                           # connection to the SQLite database.
+
+def get_db():
     conn = sqlite3.connect(DB_PATH)
     conn.row_factory = sqlite3.Row
     return conn
 
 
-def init_db():                                      
+def init_db():
+    # Schema bootstrap: if `tasks` already exists, assume DB is initialized and exit.
+    # On first run only, creates projects / tasks / time_entries (see README data model).
     conn = get_db()
-    cur = conn.cursor()                                 # cursor object that allows us to execute SQL commands and queries on the database.
+    cur = conn.cursor()
 
     cur.execute(
         "SELECT name FROM sqlite_master WHERE type='table' AND name='tasks'"
@@ -42,6 +48,8 @@ def init_db():
     cur.execute("DROP TABLE IF EXISTS time_entries")
     cur.execute("DROP TABLE IF EXISTS projects")
 
+    # Model: Project → Task (open/closed) → TimeEntry (one row per Start/Stop segment).
+    # Task.total_seconds is derived from entries when the task is ended, not updated on each stop.
     cur.execute("""
     CREATE TABLE IF NOT EXISTS projects (
         id INTEGER PRIMARY KEY,
@@ -86,6 +94,7 @@ def get_active_projects():
     return projects
 
 
+# Shared log query; {where} is empty for all projects or "WHERE p.id = ?" for one project.
 TASKS_LOG_QUERY = """
     SELECT
         p.id AS project_id,
@@ -100,11 +109,11 @@ TASKS_LOG_QUERY = """
     LEFT JOIN tasks t ON t.project_id = p.id
     {where}
     ORDER BY p.name, t.id DESC
-"""                                                             # TASKS_LOG_QUERY is a SQL query that fetches the log of tasks for a given project.
-                                                                # It is used wth cur.execute() to retrieve the log data from the database.
+"""
 
 
 def group_tasks_by_project(rows):
+    # Turns flat JOIN rows (one row per task, projects repeated) into nested dicts for templates.
     projects = {}
     for row in rows:
         pid = row['project_id']
@@ -127,11 +136,14 @@ def fetch_log_projects(project_id=None):
     return group_tasks_by_project(rows)
 
 
-@app.route('/')                                                 # @app.route('/') is a decorator that registers the index function as a route handler for the root URL (/).
-                                                                # further @app.route decorators below are used to register other functions as route handlers for different URLs.
+# --- Timer page ---
+
+@app.route('/')
 def index():
     return render_template('index.html', projects=get_active_projects())
 
+
+# --- Timer API (JSON; consumed by timer.js) ---
 
 @app.route('/api/projects', methods=['GET'])
 def api_list_projects():
@@ -184,6 +196,7 @@ def start_task():
     )
     existing = cur.fetchone()
 
+    # Reuse an existing open task with the same name on this project; otherwise create one.
     if existing:
         task_id = existing['id']
     else:
@@ -199,6 +212,7 @@ def start_task():
     return jsonify({"task_id": task_id})
 
 
+# stop_timer: append one segment. end_task: sum segments, set status='closed'.
 @app.route('/stop_timer', methods=['POST'])
 def stop_timer():
     data = request.get_json()
@@ -253,6 +267,8 @@ def end_task():
     return jsonify({"message": "Task ended", "total_seconds": total_seconds})
 
 
+# --- Log views (server-rendered HTML) ---
+
 @app.route('/log')
 def log_view():
     return render_template('log.html', projects=fetch_log_projects())
@@ -281,6 +297,8 @@ def delete_task():
         return redirect(url_for('project_log_view', project_id=project_id))
     return redirect(url_for('log_view'))
 
+
+# --- Project management (form POST + redirect) ---
 
 @app.route('/projects')
 def projects_view():
@@ -339,5 +357,6 @@ def delete_project():
 
 
 if __name__ == '__main__':
+    # Dev entrypoint only; init_db() is not run under gunicorn/wsgi unless wired separately.
     init_db()
     app.run(debug=True)
