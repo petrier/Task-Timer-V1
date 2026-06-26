@@ -1,4 +1,8 @@
-let projects = window.initialProjects || [];
+let projects = [];
+const initialProjectsEl = document.getElementById("initial-projects");
+if (initialProjectsEl) {
+	projects = JSON.parse(initialProjectsEl.textContent);
+}
 let activeRow = null;
 
 class TaskTimerRow {
@@ -37,6 +41,12 @@ class TaskTimerRow {
 			if (e.key === "Enter") {
 				e.preventDefault();
 				if (!this.isRunning) this.start();
+			}
+		});
+		this.newProjectName.addEventListener("keydown", (e) => {
+			if (e.key === "Enter") {
+				e.preventDefault();
+				this.createProject();
 			}
 		});
 	}

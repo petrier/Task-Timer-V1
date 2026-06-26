@@ -1,8 +1,8 @@
-# Timer App
+# Task Timer
 
-A lightweight, local time tracker for projects and tasks. No accounts, no cloud, no external services — just a small Flask app that runs on your machine and stores everything in a SQLite file.
+A lightweight, local time tracker for projects and tasks. You don't need any accounts or external services, you can just use this small Flask app that runs on your machine and stores everything in a local SQLite file/db.
 
-I originally built this to track work that needed very specific timing: short, repeatable tasks where minutes (and sometimes seconds) matter. That came up in task-based AI training, where you often need to log many small units of work rather than one long session. The recent project/task structure makes that clearer — **tasks** are what you time; **projects** group them so you can keep a readable record of what you worked on.
+I originally built this to track work that needed very specific timing for tasks, with pause and continue option. In a way it was just advanced version of using manual timer and a notepad. I used this mainly in AI training work, where I wanted to log very specific work time for tasks. I expanded this with a wider project/task structure that allows for better record keeping and flexibility. **Tasks** are what you time; **projects** group them so you can keep a readable record of what you worked on.
 
 ## Why use this
 
@@ -66,13 +66,23 @@ On first run, the app creates `database/timer.db` automatically. That file is gi
 
 Only one timer runs at a time. Starting another task automatically stops the current one.
 
+![1782482401705](image/README/1782482401705.png)
+
 ### Projects page
 
 Create and manage projects. Project names link to that project’s task log. A project can only be deleted when it has no tasks.
 
+![1782482447975](image/README/1782482447975.png)
+
 ### Task Log
 
 View all tasks grouped by project. Click a project name to open its dedicated log page.
+
+![1782482503498](image/README/1782482503498.png)
+
+#### Individual Project Task List
+
+![1782482543658](image/README/1782482543658.png)
 
 ## Project structure
 

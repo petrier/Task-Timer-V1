@@ -1,8 +1,13 @@
 {% extends 'layout.html' %}
+
+{% block scripts %}
+<script type="application/json" id="initial-projects">{{ projects | tojson }}</script>
+{% endblock %}
+
 {% block content %}
 <div id="app">
   <div class="page-header">
-    <h1>Timer App</h1>
+    <h1>Task Timer</h1>
     <button type="button" id="add-task-btn" class="btn btn-coral">+ Add task</button>
   </div>
 
@@ -13,36 +18,29 @@
       <div class="task-row-fields">
         <label>
           Project
-          <select class="project-select" required>
+          <select class="project-select" aria-label="Project">
             <option value="">Select project…</option>
-            {% for p in projects %}
-            <option value="{{ p.id }}">{{ p.name }}</option>
-            {% endfor %}
             <option value="__new__">+ New project…</option>
           </select>
         </label>
         <label>
           Task
-          <input type="text" class="task-name" placeholder="Task name" />
+          <input type="text" class="task-name" placeholder="Task name" aria-label="Task name" />
         </label>
       </div>
       <div class="task-row-controls">
         <button type="button" class="btn btn-coral start-btn">Start</button>
         <button type="button" class="btn btn-teal stop-btn" disabled>Stop</button>
         <button type="button" class="btn btn-gold end-btn" disabled>End task</button>
-        <span class="timer-display">00:00:00</span>
-        <button type="button" class="btn btn-ghost remove-btn" title="Remove row">×</button>
+        <span class="timer-display" aria-live="polite">00:00:00</span>
+        <button type="button" class="btn btn-ghost remove-btn" title="Remove row" aria-label="Remove row">×</button>
       </div>
       <div class="new-project-form hidden">
-        <input type="text" class="new-project-name" placeholder="New project name" />
+        <input type="text" class="new-project-name" placeholder="New project name" aria-label="New project name" />
         <button type="button" class="btn btn-coral create-project-btn">Create</button>
         <button type="button" class="btn btn-ghost cancel-project-btn">Cancel</button>
       </div>
     </div>
   </template>
 </div>
-
-<script>
-  window.initialProjects = {{ projects | tojson }};
-</script>
 {% endblock %}

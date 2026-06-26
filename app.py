@@ -7,9 +7,8 @@ BASE_DIR = os.path.dirname(os.path.abspath(__file__))       # BASE_DIR is the di
 DB_PATH = os.path.join(BASE_DIR, 'database', 'timer.db')    # DB_PATH is the full path to the SQLite database file
 os.makedirs(os.path.dirname(DB_PATH), exist_ok=True)        # Ensure the directory for the database exists
 
-app = Flask(__name__, template_folder='templates', static_folder='static')  # Create a Flask application instance with specified template and static folders
-app.secret_key = os.environ.get('SECRET_KEY', 'dev-secret-key')             # Set the secret key for session management, using an environment variable if available, 
-                                                                            # otherwise defaulting to 'dev-secret-key'
+app = Flask(__name__, template_folder='templates', static_folder='static')  # Create a Flask application instance with specified templates and static folders
+app.secret_key = os.environ.get('SECRET_KEY', 'dev-secret-key')             
 
 
 def format_duration(seconds):                           # function to format a duration in seconds into a string in the format HH:MM:SS
@@ -21,10 +20,9 @@ def format_duration(seconds):                           # function to format a d
     return f"{hours:02}:{minutes:02}:{sec:02}"
 
 
-app.jinja_env.filters['duration'] = format_duration     # jinja is a template engine for Python, and this line registers the format_duration 
-                                                        # function as a custom filter named 'duration' that can be used in Jinja templates to format durations.
+app.jinja_env.filters['duration'] = format_duration     
 
-def get_db():                                           # function to get a connection to the SQLite database.
+def get_db():                                           # connection to the SQLite database.
     conn = sqlite3.connect(DB_PATH)
     conn.row_factory = sqlite3.Row
     return conn
@@ -32,7 +30,7 @@ def get_db():                                           # function to get a conn
 
 def init_db():                                      
     conn = get_db()
-    cur = conn.cursor()                                 # cur is a cursor object that allows us to execute SQL commands and queries on the database.
+    cur = conn.cursor()                                 # cursor object that allows us to execute SQL commands and queries on the database.
 
     cur.execute(
         "SELECT name FROM sqlite_master WHERE type='table' AND name='tasks'"
@@ -103,6 +101,7 @@ TASKS_LOG_QUERY = """
     {where}
     ORDER BY p.name, t.id DESC
 """                                                             # TASKS_LOG_QUERY is a SQL query that fetches the log of tasks for a given project.
+                                                                # It is used wth cur.execute() to retrieve the log data from the database.
 
 
 def group_tasks_by_project(rows):
