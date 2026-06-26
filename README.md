@@ -6,11 +6,11 @@ I originally built this to track work that needed very specific timing for tasks
 
 ## Why use this
 
-- **Local only** — data stays on your computer in `database/timer.db`
-- **Minimal setup** — Python plus one dependency (Flask). SQLite is included with Python
-- **Flexible granularity** — track long project work or many short micro-tasks in one session
-- **Multiple timers in the UI** — add several task rows; only one runs at a time
-- **Segment timing** — start, stop, and resume tasks; time entries are saved per segment
+- This a **local only** project meaning all the data stays on your computer in `database/timer.db`
+- You only need a **minimal setup** with Python plus one dependency (Flask). SQLite is included with Python.
+- You have **flexible granularity** as you can track long project work or many short micro-tasks in one session.
+- **Multiple timers in the UI** is handy, as you can add several task rows; but by design only one runs at a time.
+- **Segment timing** is a key feature. As you start, stop, and resume tasks; time entries are saved per segment.
 
 ## Requirements
 
