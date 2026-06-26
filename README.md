@@ -115,4 +115,4 @@ None of this is required for normal use; it mostly helps validators, assistive t
 
 ## License
 
-No license specified yet. Use and adapt as you see fit for personal use; add a license file if you plan to share or extend the project further.
+No license specified yet. Use and adapt as you see fit for personal use.
