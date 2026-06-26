@@ -101,6 +101,18 @@ Timer_app/
 
 All data is stored locally in SQLite. There is no sync, backup, or export built in — copy `database/timer.db` if you want to back up or move your history.
 
+## HTML templates (optional polish)
+
+The pages in `templates/` work fine in browsers as they are. If you want to tighten markup or accessibility later, these are low-priority improvements worth considering:
+
+- Wrap table header and body rows in `<thead>` and `<tbody>` (`projects.html`, `_task_table.html`).
+- Use a page-level `<h1>` on Projects and Task Log views — those pages currently start at `<h2>`, which skips a heading level for screen readers.
+- Add a `<label>` for the “Create project” input on the Projects page (the timer page already labels its fields).
+- Replace inline `style="display: inline"` on delete forms with a CSS class.
+- Optional table extras: `scope="col"` on `<th>` cells and a `<caption>` where it helps context.
+
+None of this is required for normal use; it mostly helps validators, assistive tech, and long-term maintainability.
+
 ## License
 
 No license specified yet. Use and adapt as you see fit for personal use; add a license file if you plan to share or extend the project further.
