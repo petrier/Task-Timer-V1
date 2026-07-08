@@ -1,10 +1,14 @@
 {% extends 'layout.html' %}
-{% block content %}
-<p class="breadcrumb">
-  <a href="{{ url_for('log_view') }}">Task Log</a> / {{ project.name }}
-</p>
 
-<h2>{{ project.name }}</h2>
+{% block title %}{{ project.name }} - Task Timer{% endblock %}
+
+{% block content %}
+<nav aria-label="Breadcrumb" class="breadcrumb">
+  <a href="{{ url_for('log_view') }}">Task Log</a>
+  <span aria-hidden="true"> / </span>
+  <span>{{ project.name }}</span>
+</nav>
+<h1>{{ project.name }}</h1>
 
 {% with tasks=project.tasks, project_id=project.id %}
   {% include '_task_table.html' %}

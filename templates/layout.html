@@ -1,32 +1,41 @@
 <!DOCTYPE html>
 <html lang="en">
-	<head>
-		<meta charset="UTF-8" />
-		<meta name="viewport" content="width=device-width, initial-scale=1.0" />
-		<title>Task Timer</title>
-		<link rel="preconnect" href="https://fonts.googleapis.com" />
-		<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-		<link
-			href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap"
-			rel="stylesheet"
-		/>
-		<link
-			rel="stylesheet"
-			href="{{ url_for('static', filename='css/style.css') }}"
-		/>
-		{% block scripts %}{% endblock %}
-	</head>
-	<body>
-		<nav>
-			<a href="{{ url_for('index') }}" class="nav-link{% if request.endpoint == 'index' %} nav-link--active{% endif %}">Timer</a>
-			<a href="{{ url_for('projects_view') }}" class="nav-link{% if request.endpoint in ('projects_view', 'create_project', 'delete_project') %} nav-link--active{% endif %}">Projects</a>
-			<a href="{{ url_for('log_view') }}" class="nav-link{% if request.endpoint in ('log_view', 'project_log_view', 'delete_task') %} nav-link--active{% endif %}">Task Log</a>
-		</nav>
-		<main>
-			{% block content %}{% endblock %}
-		</main>
-		{% if request.endpoint == 'index' %}
-		<script src="{{ url_for('static', filename='js/timer.js') }}" defer></script>
-		{% endif %}
-	</body>
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>{% block title %}Task Timer{% endblock %}</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap"
+      rel="stylesheet"
+    />
+    <link
+      rel="stylesheet"
+      href="{{ url_for('static', filename='css/style.css') }}"
+    />
+    {% block scripts %}{% endblock %}
+  </head>
+  <body>
+    <nav>
+      <a href="{{ url_for('index') }}" class="nav-link{% if request.endpoint == 'index' %} nav-link--active{% endif %}"{% if request.endpoint == 'index' %} aria-current="page"{% endif %}>Timer</a>
+      <a href="{{ url_for('projects_view') }}" class="nav-link{% if request.endpoint in ('projects_view', 'create_project', 'delete_project') %} nav-link--active{% endif %}"{% if request.endpoint in ('projects_view', 'create_project', 'delete_project') %} aria-current="page"{% endif %}>Projects</a>
+      <a href="{{ url_for('log_view') }}" class="nav-link{% if request.endpoint in ('log_view', 'project_log_view', 'delete_task') %} nav-link--active{% endif %}"{% if request.endpoint in ('log_view', 'project_log_view', 'delete_task') %} aria-current="page"{% endif %}>Task Log</a>
+    </nav>
+    <main>
+      {% with messages = get_flashed_messages(with_categories=true) %}
+        {% if messages %}
+          <ul class="flash-messages">
+            {% for category, message in messages %}
+              <li class="flash-{{ category }}">{{ message }}</li>
+            {% endfor %}
+          </ul>
+        {% endif %}
+      {% endwith %}
+      {% block content %}{% endblock %}
+    </main>
+    {% if request.endpoint == 'index' %}
+    <script src="{{ url_for('static', filename='js/timer.js') }}" defer></script>
+    {% endif %}
+  </body>
 </html>
