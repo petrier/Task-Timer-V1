@@ -1,54 +1,54 @@
 {% extends 'layout.html' %}
-{% block content %}
-<h2>Projects</h2>
 
-{% with messages = get_flashed_messages(with_categories=true) %}
-  {% if messages %}
-    <ul class="flash-messages">
-      {% for category, message in messages %}
-        <li class="flash-{{ category }}">{{ message }}</li>
-      {% endfor %}
-    </ul>
-  {% endif %}
-{% endwith %}
+{% block title %}Projects - Task Timer{% endblock %}
+
+{% block content %}
+<h1>Projects</h1>
 
 <form method="POST" action="{{ url_for('create_project') }}" class="inline-form">
-  <input type="text" name="name" placeholder="New project name" required />
+  <label>
+    Project name
+    <input type="text" name="name" placeholder="New project name" required />
+  </label>
   <button type="submit" class="btn btn-coral">Create project</button>
 </form>
 
 <table class="data-table">
-  <tr>
-    <th>ID</th>
-    <th>Name</th>
-    <th>Created</th>
-    <th>Status</th>
-    <th>Tasks</th>
-    <th>Actions</th>
-  </tr>
-  {% for p in projects %}
-  <tr>
-    <td>{{ p.id }}</td>
-    <td><a href="{{ url_for('project_log_view', project_id=p.id) }}" class="project-link">{{ p.name }}</a></td>
-    <td>{{ p.created_at[:19] if p.created_at else '-' }}</td>
-    <td>{{ p.status }}</td>
-    <td>{{ p.task_count }}</td>
-    <td>
-      {% if p.task_count == 0 %}
-      <form method="POST" action="{{ url_for('delete_project') }}" style="display: inline"
-            onsubmit="return confirm('Delete this project?');">
-        <input type="hidden" name="project_id" value="{{ p.id }}" />
-        <button type="submit" class="btn btn-ghost">Delete</button>
-      </form>
-      {% else %}
-      <span class="muted">Has tasks</span>
-      {% endif %}
-    </td>
-  </tr>
-  {% else %}
-  <tr>
-    <td colspan="6">No projects yet. Create one above or from the timer page.</td>
-  </tr>
-  {% endfor %}
+  <thead>
+    <tr>
+      <th scope="col">ID</th>
+      <th scope="col">Name</th>
+      <th scope="col">Created</th>
+      <th scope="col">Status</th>
+      <th scope="col">Tasks</th>
+      <th scope="col">Actions</th>
+    </tr>
+  </thead>
+  <tbody>
+    {% for p in projects %}
+    <tr>
+      <td>{{ p.id }}</td>
+      <td><a href="{{ url_for('project_log_view', project_id=p.id) }}" class="project-link">{{ p.name }}</a></td>
+      <td>{{ p.created_at[:19] if p.created_at else '-' }}</td>
+      <td>{{ p.status }}</td>
+      <td>{{ p.task_count }}</td>
+      <td>
+        {% if p.task_count == 0 %}
+        <form method="POST" action="{{ url_for('delete_project') }}" class="form-inline"
+              onsubmit="return confirm('Delete this project?');">
+          <input type="hidden" name="project_id" value="{{ p.id }}" />
+          <button type="submit" class="btn btn-ghost">Delete</button>
+        </form>
+        {% else %}
+        <span class="muted">Has tasks</span>
+        {% endif %}
+      </td>
+    </tr>
+    {% else %}
+    <tr>
+      <td colspan="6">No projects yet. Create one above or from the timer page.</td>
+    </tr>
+    {% endfor %}
+  </tbody>
 </table>
 {% endblock %}

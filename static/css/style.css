@@ -73,6 +73,10 @@ h3 {
 
 h1 {
     font-size: 1.75rem;
+    margin: 0 0 24px;
+}
+
+.page-header h1 {
     margin: 0;
 }
 
@@ -306,12 +310,30 @@ h3 {
     border-left: 4px solid var(--color-gold);
 }
 
+.log-project h2 {
+    font-size: 1.125rem;
+    margin: 0 0 12px;
+}
+
+.form-inline {
+    display: inline;
+}
+
 .inline-form {
     display: flex;
     gap: 8px;
-    align-items: center;
+    align-items: flex-end;
     margin-bottom: 24px;
     flex-wrap: wrap;
+}
+
+.inline-form label {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    font-size: 0.8125rem;
+    font-weight: 500;
+    color: var(--color-text-muted);
 }
 
 .flash-messages {
