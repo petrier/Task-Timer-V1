@@ -83,6 +83,17 @@ def init_db():
     print("DB Initialized")
 
 
+def migrate_db():
+    conn = get_db()
+    cur = conn.cursor()
+    cur.execute("PRAGMA table_info(tasks)")
+    columns = {row['name'] for row in cur.fetchall()}
+    if 'running_since' not in columns:
+        cur.execute("ALTER TABLE tasks ADD COLUMN running_since TEXT")
+        conn.commit()
+    conn.close()
+
+
 def get_active_projects():
     conn = get_db()
     cur = conn.cursor()
@@ -196,16 +207,22 @@ def start_task():
     )
     existing = cur.fetchone()
 
+    running_since = datetime.now(timezone.utc).isoformat()
+
     # Reuse an existing open task with the same name on this project; otherwise create one.
     if existing:
         task_id = existing['id']
     else:
-        start_time = datetime.now(timezone.utc).isoformat()
         cur.execute(
-            "INSERT INTO tasks (project_id, name, start_time) VALUES (?, ?, ?)",
-            (project_id, task_name, start_time),
+            "INSERT INTO tasks (project_id, name, start_time, running_since) VALUES (?, ?, ?, ?)",
+            (project_id, task_name, running_since, running_since),
         )
         task_id = cur.lastrowid
+
+    cur.execute(
+        "UPDATE tasks SET running_since = ? WHERE id = ?",
+        (running_since, task_id),
+    )
 
     conn.commit()
     conn.close()
@@ -231,6 +248,10 @@ def stop_timer():
     cur.execute(
         "INSERT INTO time_entries (task_id, start_time, end_time, duration_seconds) VALUES (?, ?, ?, ?)",
         (task_id, start_dt.isoformat(), end_time.isoformat(), duration_seconds),
+    )
+    cur.execute(
+        "UPDATE tasks SET running_since = NULL WHERE id = ?",
+        (task_id,),
     )
     conn.commit()
     conn.close()
@@ -258,13 +279,35 @@ def end_task():
     total_seconds = cur.fetchone()[0] or 0
 
     cur.execute(
-        "UPDATE tasks SET end_time = ?, total_seconds = ?, status = 'closed' WHERE id = ?",
+        "UPDATE tasks SET end_time = ?, total_seconds = ?, status = 'closed', running_since = NULL WHERE id = ?",
         (end_time.isoformat(), total_seconds, task_id),
     )
     conn.commit()
     conn.close()
 
     return jsonify({"message": "Task ended", "total_seconds": total_seconds})
+
+
+@app.route('/api/open_tasks', methods=['GET'])
+def api_open_tasks():
+    conn = get_db()
+    cur = conn.cursor()
+    cur.execute("""
+        SELECT
+            t.id,
+            t.project_id,
+            t.name,
+            t.running_since,
+            COALESCE(SUM(te.duration_seconds), 0) AS elapsed_seconds
+        FROM tasks t
+        LEFT JOIN time_entries te ON te.task_id = t.id
+        WHERE t.status = 'open'
+        GROUP BY t.id
+        ORDER BY t.id
+    """)
+    tasks = [dict(row) for row in cur.fetchall()]
+    conn.close()
+    return jsonify(tasks)
 
 
 # --- Log views (server-rendered HTML) ---
@@ -356,7 +399,8 @@ def delete_project():
     return redirect(url_for('projects_view'))
 
 
+init_db()
+migrate_db()
+
 if __name__ == '__main__':
-    # Dev entrypoint only; init_db() is not run under gunicorn/wsgi unless wired separately.
-    init_db()
     app.run(debug=True)

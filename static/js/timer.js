@@ -99,6 +99,30 @@ class TaskTimerRow {
 		this.display.textContent = date.toISOString().substr(11, 8);
 	}
 
+	displayElapsed() {
+		const date = new Date(this.elapsed);
+		this.display.textContent = date.toISOString().substr(11, 8);
+	}
+
+	restore(data) {
+		this.projectSelect.value = String(data.project_id);
+		this.taskNameInput.value = data.name;
+		this.taskId = data.id;
+		this.elapsed = (data.elapsed_seconds || 0) * 1000;
+
+		if (data.running_since) {
+			this.startTime = new Date(data.running_since).getTime();
+			this.updateDisplay();
+			this.intervalId = setInterval(() => this.updateDisplay(), 1000);
+			this.setRunningState(true);
+			activeRow = this;
+		} else {
+			this.displayElapsed();
+			this.setRunningState(false);
+			this.endBtn.disabled = false;
+		}
+	}
+
 	setRunningState(running) {
 		this.isRunning = running;
 		this.el.classList.toggle("task-row--running", running);
@@ -265,7 +289,24 @@ function addTaskRow() {
 	return new TaskTimerRow(rowEl);
 }
 
+async function loadOpenTasks() {
+	const response = await fetch("/api/open_tasks");
+	if (!response.ok) {
+		addTaskRow();
+		return;
+	}
+
+	const tasks = await response.json();
+	for (const task of tasks) {
+		const row = addTaskRow();
+		row.restore(task);
+	}
+	if (tasks.length === 0) {
+		addTaskRow();
+	}
+}
+
 document.addEventListener("DOMContentLoaded", () => {
 	document.getElementById("add-task-btn").addEventListener("click", () => addTaskRow());
-	addTaskRow();
+	loadOpenTasks();
 });
