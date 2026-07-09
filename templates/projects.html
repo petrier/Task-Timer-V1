@@ -6,10 +6,10 @@
 <h1>Projects</h1>
 
 <form method="POST" action="{{ url_for('create_project') }}" class="inline-form">
-  <label>
-    Project name
-    <input type="text" name="name" placeholder="New project name" required />
-  </label>
+  <div class="field">
+    <h3>Project name</h3>
+    <input type="text" name="name" placeholder="New project name" aria-label="Project name" required />
+  </div>
   <button type="submit" class="btn btn-coral">Create project</button>
 </form>
 
