@@ -16,17 +16,17 @@
   <template id="task-row-template">
     <div class="task-row">
       <div class="task-row-fields">
-        <label>
-          Project
-          <select class="project-select">
+        <div class="field">
+          <h3>Project</h3>
+          <select class="project-select" aria-label="Project">
             <option value="">Select project…</option>
             <option value="__new__">+ New project…</option>
           </select>
-        </label>
-        <label>
-          Task
-          <input type="text" class="task-name" placeholder="Task name" />
-        </label>
+        </div>
+        <div class="field">
+          <h3>Task</h3>
+          <input type="text" class="task-name" placeholder="Task name" aria-label="Task" />
+        </div>
       </div>
       <div class="task-row-controls">
         <button type="button" class="btn btn-coral start-btn">Start</button>
