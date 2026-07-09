@@ -1,6 +1,6 @@
 # Task Timer
 
-A lightweight local time tracker for projects and tasks. You don't need any accounts or external services, you can just use this small Flask app that runs on your machine (you need Python) and stores everything in a local SQLite file/db that sits inside the project folder unless you define another path for it.
+A lightweight local time tracker for projects and tasks. You don't need any accounts or external services, you can just use this small Flask app that runs on your machine (you do need Python though) and stores everything in a local SQLite file/db that sits inside the project folder unless you define another path for it.
 
 I originally built this to track work that needed very specific timing for tasks, with pause and continue option. In a way it was just advanced version of using manual timer and a notepad. I used this mainly in AI training work where I wanted to log very specific work time for tasks. I expanded this with a project/task structure that allows for longer record keeping for projects and tasks. Basically **tasks** are what you time, and you use **projects** to group them so you can keep an easy record of what you worked on.
 
@@ -9,17 +9,13 @@ I originally built this to track work that needed very specific timing for tasks
 - This a **local only** project meaning all the data stays on your computer in `database/timer.db`
 - You only need a **minimal setup** with Python plus one dependency (Flask). SQLite is included with Python.
 - You have **flexible granularity** as you can track long project work or many short micro-tasks in one session.
-- **Multiple timers in the UI** means simply that you can add several task rows, but by design only one run at a time.
-- **Segment timing** is was key feature for me originally. As you start, stop, and resume tasks, the time entries are saved per segment.
-
-
+- **Multiple timers in the UI** simply means that you can add several task rows, but crucially by design you can run only one at a time.
+- **Segment timing** is was key feature for me from the get go. As you start, stop, and resume tasks, the time entries are saved per segment.
 
 ## Requirements
 
 - Python **3.10 or newer** (developed and tested with 3.13.2; any recent 3.x close to that should work)
 - pip
-
-
 
 ## Installation
 
@@ -45,8 +41,6 @@ source venv/bin/activate
 pip install -r requirements.txt
 ```
 
-
-
 ## Running the app
 
 From the project root:
@@ -61,8 +55,6 @@ On first run, the app creates `database/timer.db` automatically within the proje
 
 ## How it works
 
-
-
 ### Timer page
 
 1. Choose a **project** (or create one inline).
@@ -74,23 +66,23 @@ On first run, the app creates `database/timer.db` automatically within the proje
 
 Only one timer runs at a time. Starting another task automatically stops the current one.
 
-1782482401705
+![Timer page](image/README/1782482401705.png)
 
 ### Projects page
 
 Create and manage projects. Project names link to that project’s task log. A project can only be deleted when it has no tasks.
 
-1782482447975
+![Projects page](image/README/1782482447975.png)
 
 ### Task Log
 
 View all tasks grouped by project. Click a project name to open its dedicated log page.
 
-1782482503498
+![Task log](image/README/1782482503498.png)
 
 #### Individual Project Task List
 
-1782482543658
+![Individual project task list](image/README/1782482543658.png)
 
 ## Project structure
 
@@ -105,11 +97,13 @@ Timer_app/
     └── js/
 ```
 
-
-
 ## Data
 
 All data is stored locally in SQLite. There is no sync, backup, or export built in — copy `database/timer.db` if you want to back up or move your history.
+
+## Important note about the scope of the project
+
+This is a personal local tool, not a production web service. It assumes you run it on your own machine (default: `127.0.0.1`). It has no authentication, CSRF protection, or other hardening for internet or LAN deployment. The default `SECRET_KEY` is for local development only. Do not expose it to a network without treating that as a deliberate, unsafe choice.
 
 ## License
 
