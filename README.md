@@ -101,9 +101,11 @@ Timer_app/
 
 All data is stored locally in SQLite. There is no sync, backup, or export built in — copy `database/timer.db` if you want to back up or move your history.
 
-## Important note about the scope of the project
+## Important notes about the scope of the project
 
-This is a personal local tool, not a production web service. It assumes you run it on your own machine (default: `127.0.0.1`). It has no authentication, CSRF protection, or other hardening for internet or LAN deployment. The default `SECRET_KEY` is for local development only. Do not expose it to a network without treating that as a deliberate, unsafe choice.
+This is a personal local tool, not a production web service. It assumes you run it on your own machine (default: `127.0.0.1`). It has no authentication, CSRF protection, or other hardening for internet or LAN deployment. The default `SECRET_KEY` is for local development only. Do not expose the app to a network without treating that as a deliberate, unsafe choice.
+
+Also, the supported way to run this is `python app.py` from the project root. The app is a single module, not a Python package. The database is initialized on that path only, not when loaded via WSGI or a production server.
 
 ## License
 
