@@ -1,7 +1,9 @@
-from flask import Flask, render_template, request, redirect, jsonify, url_for, flash
+from flask import Flask, render_template, request, redirect, jsonify, url_for, flash, send_file
 from datetime import datetime, timezone
+from io import BytesIO
 import sqlite3
 import os
+import tempfile
 
 # Single-file Flask app: SQLite persistence, server-rendered log/projects pages,
 # JSON endpoints for the live timer UI (static/js/timer.js).
@@ -30,6 +32,23 @@ def get_db():
     conn = sqlite3.connect(DB_PATH)
     conn.row_factory = sqlite3.Row
     return conn
+
+
+def create_db_backup() -> BytesIO:
+    fd, tmp_path = tempfile.mkstemp(suffix='.db')
+    os.close(fd)
+    try:
+        src = sqlite3.connect(DB_PATH)
+        dst = sqlite3.connect(tmp_path)
+        src.backup(dst)
+        dst.close()
+        src.close()
+        with open(tmp_path, 'rb') as f:
+            buffer = BytesIO(f.read())
+    finally:
+        os.unlink(tmp_path)
+    buffer.seek(0)
+    return buffer
 
 
 def init_db():
@@ -339,6 +358,32 @@ def delete_task():
     if project_id:
         return redirect(url_for('project_log_view', project_id=project_id))
     return redirect(url_for('log_view'))
+
+
+# --- Database backup ---
+
+@app.route('/backup')
+def backup_view():
+    return render_template('backup.html')
+
+
+@app.route('/download-db')
+def download_db():
+    if not os.path.isfile(DB_PATH):
+        flash('Database file not found.', 'error')
+        return redirect(url_for('backup_view'))
+    try:
+        buffer = create_db_backup()
+        filename = f"timer-{datetime.now().strftime('%Y-%m-%d')}.db"
+        return send_file(
+            buffer,
+            mimetype='application/octet-stream',
+            as_attachment=True,
+            download_name=filename,
+        )
+    except Exception:
+        flash('Could not create backup. Please try again.', 'error')
+        return redirect(url_for('backup_view'))
 
 
 # --- Project management (form POST + redirect) ---
