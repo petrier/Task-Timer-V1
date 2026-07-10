@@ -1,0 +1,35 @@
+{% extends 'layout.html' %} {% block title %}Backup - Task Timer{% endblock %}
+{% block content %}
+<div class="page-header">
+	<h1>Backup</h1>
+</div>
+
+<ul class="backup-list">
+	<li>
+		All your projects, tasks, and time entries are stored in a local SQLite
+		file (<code>database/timer.db</code>). Use the button below to download a
+		backup of your database.
+	</li>
+	<li>
+		Stop any active running timer before downloading if you want the backup to
+		include the time logged on that task so far.
+	</li>
+	<li>
+		Paused tasks (stopped but not ended) are fully included. Only the current
+		running segment, meaning the time since you last started a task that hasn't been
+		stopped yet, is not in the database until you press "Stop".
+	</li>
+	<li>
+		If you restore by replacing <code>database/timer.db</code> with a backup,
+		those paused open tasks show up on the Timer page with their logged time
+		and you can press "Start" to continue them as usual.
+	</li>
+	<li>The download does not change or delete your live data.</li>
+</ul>
+
+<p class="backup-actions">
+	<a href="{{ url_for('download_db') }}" class="btn btn-teal"
+		>Download database</a
+	>
+</p>
+{% endblock %}

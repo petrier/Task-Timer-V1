@@ -99,7 +99,7 @@ Timer_app/
 
 ## Data
 
-All data is stored locally in SQLite. There is no sync, backup, or export built in — copy `database/timer.db` if you want to back up or move your history.
+All data is stored locally in SQLite at `database/timer.db`. Use **Backup** in the app nav to download a dated copy (for example `timer-2026-07-10.db`). Your live database stays in place and is not modified by the download. Stop any running timers first if you want the backup to include time logged on the current segment as only completed Stop/Start cycles are written to the database.
 
 ## Important notes about the scope of the project
 

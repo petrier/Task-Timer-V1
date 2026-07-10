@@ -21,6 +21,7 @@
       <a href="{{ url_for('index') }}" class="nav-link{% if request.endpoint == 'index' %} nav-link--active{% endif %}"{% if request.endpoint == 'index' %} aria-current="page"{% endif %}>Timer</a>
       <a href="{{ url_for('projects_view') }}" class="nav-link{% if request.endpoint in ('projects_view', 'create_project', 'delete_project') %} nav-link--active{% endif %}"{% if request.endpoint in ('projects_view', 'create_project', 'delete_project') %} aria-current="page"{% endif %}>Projects</a>
       <a href="{{ url_for('log_view') }}" class="nav-link{% if request.endpoint in ('log_view', 'project_log_view', 'delete_task') %} nav-link--active{% endif %}"{% if request.endpoint in ('log_view', 'project_log_view', 'delete_task') %} aria-current="page"{% endif %}>Task Log</a>
+      <a href="{{ url_for('backup_view') }}" class="nav-link{% if request.endpoint in ('backup_view', 'download_db') %} nav-link--active{% endif %}"{% if request.endpoint in ('backup_view', 'download_db') %} aria-current="page"{% endif %}>Backup</a>
     </nav>
     <main>
       {% with messages = get_flashed_messages(with_categories=true) %}
