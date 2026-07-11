@@ -5,8 +5,9 @@ import sqlite3
 import os
 import tempfile
 
-# Single-file Flask app: SQLite persistence, server-rendered log/projects pages,
+# Single-file Flask app with SQLite persistence.
 # JSON endpoints for the live timer UI (static/js/timer.js).
+# Timer page is a server-rendered shell; timer.js talks to JSON endpoints backed by SQLite.
 
 BASE_DIR = os.path.dirname(os.path.abspath(__file__))
 DB_PATH = os.path.join(BASE_DIR, 'database', 'timer.db')
