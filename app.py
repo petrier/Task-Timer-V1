@@ -204,6 +204,29 @@ def api_create_project():
     return jsonify({"id": project_id, "name": name}), 201
 
 
+def stop_other_running_tasks(cur, except_task_id=None):
+    """Stop every running task except the one being started, recording each segment."""
+    query = "SELECT id, running_since FROM tasks WHERE running_since IS NOT NULL"
+    params = ()
+    if except_task_id is not None:
+        query += " AND id != ?"
+        params = (except_task_id,)
+
+    cur.execute(query, params)
+    end_time = datetime.now(timezone.utc)
+    for row in cur.fetchall():
+        start_dt = datetime.fromisoformat(row['running_since'])
+        duration_seconds = int((end_time - start_dt).total_seconds())
+        cur.execute(
+            "INSERT INTO time_entries (task_id, start_time, end_time, duration_seconds) VALUES (?, ?, ?, ?)",
+            (row['id'], start_dt.isoformat(), end_time.isoformat(), duration_seconds),
+        )
+        cur.execute(
+            "UPDATE tasks SET running_since = NULL WHERE id = ?",
+            (row['id'],),
+        )
+
+
 @app.route('/start_task', methods=['POST'])
 def start_task():
     data = request.get_json()
@@ -239,6 +262,8 @@ def start_task():
         )
         task_id = cur.lastrowid
 
+    stop_other_running_tasks(cur, except_task_id=task_id)
+
     cur.execute(
         "UPDATE tasks SET running_since = ? WHERE id = ?",
         (running_since, task_id),
@@ -246,7 +271,7 @@ def start_task():
 
     conn.commit()
     conn.close()
-    return jsonify({"task_id": task_id})
+    return jsonify({"task_id": task_id, "running_since": running_since})
 
 
 # stop_timer: append one segment. end_task: sum segments, set status='closed'.

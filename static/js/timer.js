@@ -4,6 +4,33 @@ if (initialProjectsEl) {
 	projects = JSON.parse(initialProjectsEl.textContent);
 }
 let activeRow = null;
+const taskRows = [];
+
+const SYNC_KEY = "task-timer-sync";
+const syncChannel =
+	typeof BroadcastChannel !== "undefined"
+		? new BroadcastChannel("task-timer-sync")
+		: null;
+
+let syncTimeout = null;
+let isSyncing = false;
+
+function broadcastSync() {
+	if (syncChannel) {
+		syncChannel.postMessage({ type: "sync" });
+	}
+	try {
+		localStorage.setItem(SYNC_KEY, String(Date.now()));
+	} catch (_) {}
+}
+
+function scheduleSync() {
+	if (syncTimeout) clearTimeout(syncTimeout);
+	syncTimeout = setTimeout(() => {
+		syncTimeout = null;
+		syncFromServer();
+	}, 100);
+}
 
 class TaskTimerRow {
 	constructor(element) {
@@ -91,6 +118,7 @@ class TaskTimerRow {
 		addProjectToAllSelects(project);
 		this.projectSelect.value = String(project.id);
 		this.hideNewProjectForm();
+		broadcastSync();
 	}
 
 	updateDisplay() {
@@ -104,22 +132,27 @@ class TaskTimerRow {
 		this.display.textContent = date.toISOString().substr(11, 8);
 	}
 
-	restore(data) {
+	applyServerState(data) {
 		this.projectSelect.value = String(data.project_id);
 		this.taskNameInput.value = data.name;
 		this.taskId = data.id;
 		this.elapsed = (data.elapsed_seconds || 0) * 1000;
 
 		if (data.running_since) {
+			if (this.intervalId) clearInterval(this.intervalId);
 			this.startTime = new Date(data.running_since).getTime();
 			this.updateDisplay();
 			this.intervalId = setInterval(() => this.updateDisplay(), 1000);
 			this.setRunningState(true);
 			activeRow = this;
 		} else {
+			if (this.intervalId) clearInterval(this.intervalId);
+			this.intervalId = null;
+			this.startTime = null;
 			this.displayElapsed();
 			this.setRunningState(false);
 			this.endBtn.disabled = false;
+			if (activeRow === this) activeRow = null;
 		}
 	}
 
@@ -165,10 +198,11 @@ class TaskTimerRow {
 
 		const data = await response.json();
 		this.taskId = data.task_id;
-		this.startTime = Date.now();
+		this.startTime = new Date(data.running_since).getTime();
 		this.intervalId = setInterval(() => this.updateDisplay(), 1000);
 		this.setRunningState(true);
 		activeRow = this;
+		broadcastSync();
 	}
 
 	async stop() {
@@ -195,6 +229,7 @@ class TaskTimerRow {
 		this.setRunningState(false);
 		this.endBtn.disabled = false;
 		if (activeRow === this) activeRow = null;
+		broadcastSync();
 	}
 
 	async end() {
@@ -216,6 +251,7 @@ class TaskTimerRow {
 		}
 
 		this.reset();
+		broadcastSync();
 	}
 
 	reset() {
@@ -242,6 +278,8 @@ class TaskTimerRow {
 			return;
 		}
 		this.el.remove();
+		const idx = taskRows.indexOf(this);
+		if (idx >= 0) taskRows.splice(idx, 1);
 		if (activeRow === this) activeRow = null;
 	}
 }
@@ -286,27 +324,71 @@ function addTaskRow() {
 	document.getElementById("task-list").appendChild(clone);
 	const rowEl = document.getElementById("task-list").lastElementChild;
 	populateProjectSelect(rowEl.querySelector(".project-select"));
-	return new TaskTimerRow(rowEl);
+	const row = new TaskTimerRow(rowEl);
+	taskRows.push(row);
+	return row;
 }
 
-async function loadOpenTasks() {
-	const response = await fetch("/api/open_tasks");
-	if (!response.ok) {
-		addTaskRow();
-		return;
-	}
+async function syncFromServer() {
+	if (isSyncing) return;
+	isSyncing = true;
+	try {
+		const [tasksRes, projectsRes] = await Promise.all([
+			fetch("/api/open_tasks"),
+			fetch("/api/projects"),
+		]);
 
-	const tasks = await response.json();
-	for (const task of tasks) {
-		const row = addTaskRow();
-		row.restore(task);
-	}
-	if (tasks.length === 0) {
-		addTaskRow();
+		if (projectsRes.ok) {
+			projects = await projectsRes.json();
+			document.querySelectorAll(".project-select").forEach(populateProjectSelect);
+		}
+
+		const tasks = tasksRes.ok ? await tasksRes.json() : [];
+		const taskMap = new Map(tasks.map((task) => [task.id, task]));
+		const toRemove = [];
+
+		for (const row of taskRows) {
+			if (!row.taskId) continue;
+			const serverTask = taskMap.get(row.taskId);
+			if (!serverTask) {
+				toRemove.push(row);
+			} else {
+				row.applyServerState(serverTask);
+				taskMap.delete(row.taskId);
+			}
+		}
+
+		for (const row of toRemove) {
+			row.el.remove();
+			const idx = taskRows.indexOf(row);
+			if (idx >= 0) taskRows.splice(idx, 1);
+			if (activeRow === row) activeRow = null;
+		}
+
+		for (const task of taskMap.values()) {
+			const row = addTaskRow();
+			row.applyServerState(task);
+		}
+
+		if (taskRows.length === 0 || taskRows.every((row) => row.taskId)) {
+			addTaskRow();
+		}
+	} finally {
+		isSyncing = false;
 	}
 }
 
 document.addEventListener("DOMContentLoaded", () => {
 	document.getElementById("add-task-btn").addEventListener("click", () => addTaskRow());
-	loadOpenTasks();
+	syncFromServer();
+
+	if (syncChannel) {
+		syncChannel.onmessage = () => scheduleSync();
+	}
+	window.addEventListener("storage", (e) => {
+		if (e.key === SYNC_KEY) scheduleSync();
+	});
+	document.addEventListener("visibilitychange", () => {
+		if (document.visibilityState === "visible") scheduleSync();
+	});
 });
