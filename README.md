@@ -1,6 +1,6 @@
 # Task Timer
 
-A lightweight local time tracker for projects and tasks. You don't need any accounts or external services, you can just use this small Flask app that runs on your machine (you do need Python though) and stores everything in a local SQLite file/db that sits inside the project folder unless you define another path for it.
+A lightweight local time tracker for projects and tasks. You don't need any accounts or external services, you can just use this small Flask app that runs on your machine (you do need Python though), and stores everything in a local SQLite file/db that sits inside the project folder.
 
 I originally built this to track work that needed very specific timing for tasks, with pause and continue option. In a way it was just advanced version of using manual timer and a notepad. I used this mainly in AI training work where I wanted to log very specific work time for tasks. I expanded this with a project/task structure that allows for longer record keeping for projects and tasks. Basically **tasks** are what you time, and you use **projects** to group them so you can keep an easy record of what you worked on.
 

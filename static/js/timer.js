@@ -61,9 +61,15 @@ class TaskTimerRow {
 		this.stopBtn.addEventListener("click", () => this.stop());
 		this.endBtn.addEventListener("click", () => this.end());
 		this.removeBtn.addEventListener("click", () => this.remove());
-		this.projectSelect.addEventListener("change", () => this.onProjectChange());
-		this.createProjectBtn.addEventListener("click", () => this.createProject());
-		this.cancelProjectBtn.addEventListener("click", () => this.hideNewProjectForm());
+		this.projectSelect.addEventListener("change", () =>
+			this.onProjectChange(),
+		);
+		this.createProjectBtn.addEventListener("click", () =>
+			this.createProject(),
+		);
+		this.cancelProjectBtn.addEventListener("click", () =>
+			this.hideNewProjectForm(),
+		);
 		this.taskNameInput.addEventListener("keydown", (e) => {
 			if (e.key === "Enter") {
 				e.preventDefault();
@@ -187,7 +193,10 @@ class TaskTimerRow {
 		const response = await fetch("/start_task", {
 			method: "POST",
 			headers: { "Content-Type": "application/json" },
-			body: JSON.stringify({ project_id: Number(projectId), task_name: taskName }),
+			body: JSON.stringify({
+				project_id: Number(projectId),
+				task_name: taskName,
+			}),
 		});
 
 		if (!response.ok) {
@@ -274,7 +283,10 @@ class TaskTimerRow {
 			alert("Stop the timer before removing this row");
 			return;
 		}
-		if (this.taskId && !confirm("This task is still open. Remove the row anyway?")) {
+		if (
+			this.taskId &&
+			!confirm("This task is still open. Remove the row anyway?")
+		) {
 			return;
 		}
 		this.el.remove();
@@ -340,7 +352,9 @@ async function syncFromServer() {
 
 		if (projectsRes.ok) {
 			projects = await projectsRes.json();
-			document.querySelectorAll(".project-select").forEach(populateProjectSelect);
+			document
+				.querySelectorAll(".project-select")
+				.forEach(populateProjectSelect);
 		}
 
 		const tasks = tasksRes.ok ? await tasksRes.json() : [];
@@ -370,7 +384,7 @@ async function syncFromServer() {
 			row.applyServerState(task);
 		}
 
-		if (taskRows.length === 0 || taskRows.every((row) => row.taskId)) {
+		if (taskRows.length === 0) {
 			addTaskRow();
 		}
 	} finally {
@@ -379,7 +393,9 @@ async function syncFromServer() {
 }
 
 document.addEventListener("DOMContentLoaded", () => {
-	document.getElementById("add-task-btn").addEventListener("click", () => addTaskRow());
+	document
+		.getElementById("add-task-btn")
+		.addEventListener("click", () => addTaskRow());
 	syncFromServer();
 
 	if (syncChannel) {
