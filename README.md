@@ -1,15 +1,15 @@
 # Task Timer
 
-A lightweight local time tracker for projects and tasks. You don't need any accounts or external services, you can just use this small Flask app that runs on your machine (you do need Python though), and stores everything in a local SQLite file/db that sits inside the project folder.
+A lightweight local time tracker for projects and tasks. You don't need any accounts or external services, just Python running. This small Flask app runs on your machine and stores everything in a local SQLite file/db that sits inside the project folder.
 
-I originally built this to track work that needed very specific timing for tasks, with pause and continue option. In a way it was just advanced version of using manual timer and a notepad. I used this mainly in AI training work where I wanted to log very specific work time for tasks. I expanded this with a project/task structure that allows for longer record keeping for projects and tasks. Basically **tasks** are what you time, and you use **projects** to group them so you can keep an easy record of what you worked on.
+I originally built a simpler versio of this app to track work that needed very specific timing for tasks, with just pause and continue option on single **tasks**. In a way it was just an advanced version of the process of using timer and a notepad. I used this mainly in AI training work where I wanted to log very specific work time for tasks. I expanded this with a project/tasks structure that allows for more comprehensive record keeping for projects and tasks. Basically **tasks** are what you time, and you use **projects** to group them so you can keep an easy record of what you worked on.
 
 ## Why use this
 
 - This a **local only** project meaning all the data stays on your computer in `database/timer.db`
 - You only need a **minimal setup** with Python plus one dependency (Flask). SQLite is included with Python.
-- You have **flexible granularity** as you can track long project work or many short micro-tasks in one session.
-- **Multiple timers in the UI** simply means that you can add several task rows, but crucially by design you can run only one at a time.
+- You have **reasonable level of flexibility** for a small app of this scale with unlimited tasks for any amount of projects, and clear overviews of the projects and tasks in UI.
+- **You also have multiple timers in the main timer UI** which simply means that you can add several task rows, but crucially, and by design, **you can run only one at a time**.
 - **Segment timing** is was key feature for me from the get go. As you start, stop, and resume tasks, the time entries are saved per segment.
 
 ## Requirements
