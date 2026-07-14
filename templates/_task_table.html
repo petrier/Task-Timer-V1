@@ -1,9 +1,15 @@
+{% from '_sort_th.html' import sort_th %}
 {% if tasks %}
 <table class="data-table">
   <thead>
     <tr>
+      {% if sort_base_url is defined %}
+      {{ sort_th('ID', 'id', sort_by, sort_dir, sort_base_url) }}
+      {{ sort_th('Task', 'name', sort_by, sort_dir, sort_base_url) }}
+      {% else %}
       <th scope="col">ID</th>
       <th scope="col">Task</th>
+      {% endif %}
       <th scope="col">Start</th>
       <th scope="col">End</th>
       <th scope="col">Total Time</th>
@@ -26,6 +32,10 @@
           <input type="hidden" name="task_id" value="{{ t.task_id }}" />
           {% if project_id %}
           <input type="hidden" name="project_id" value="{{ project_id }}" />
+          {% if sort_by is defined %}
+          <input type="hidden" name="sort" value="{{ sort_by }}" />
+          <input type="hidden" name="dir" value="{{ sort_dir }}" />
+          {% endif %}
           {% endif %}
           <button type="submit" class="btn btn-ghost">Delete</button>
         </form>
