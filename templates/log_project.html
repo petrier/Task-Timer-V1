@@ -10,7 +10,7 @@
 </nav>
 <h1>{{ project.name }}</h1>
 
-{% with tasks=project.tasks, project_id=project.id %}
+{% with tasks=project.tasks, project_id=project.id, sort_by=sort_by, sort_dir=sort_dir, sort_base_url=url_for('project_log_view', project_id=project.id) %}
   {% include '_task_table.html' %}
 {% endwith %}
 {% endblock %}

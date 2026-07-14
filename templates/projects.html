@@ -1,4 +1,5 @@
 {% extends 'layout.html' %}
+{% from '_sort_th.html' import sort_th %}
 
 {% block title %}Projects - Task Timer{% endblock %}
 
@@ -16,8 +17,8 @@
 <table class="data-table">
   <thead>
     <tr>
-      <th scope="col">ID</th>
-      <th scope="col">Name</th>
+      {{ sort_th('ID', 'id', sort_by, sort_dir, url_for('projects_view')) }}
+      {{ sort_th('Name', 'name', sort_by, sort_dir, url_for('projects_view')) }}
       <th scope="col">Created</th>
       <th scope="col">Status</th>
       <th scope="col">Tasks</th>

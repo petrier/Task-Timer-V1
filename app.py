@@ -125,6 +125,16 @@ def get_active_projects():
     return projects
 
 
+PROJECT_SORT_COLUMNS = {'id': 'p.id', 'name': 'p.name COLLATE NOCASE'}
+TASK_SORT_COLUMNS = {'id': 't.id', 'name': 't.name COLLATE NOCASE'}
+
+
+def parse_sort(sort_by, sort_dir, allowed_fields, default_field, default_dir):
+    field = sort_by if sort_by in allowed_fields else default_field
+    direction = sort_dir if sort_dir in ('asc', 'desc') else default_dir
+    return field, direction
+
+
 # Shared log query; {where} is empty for all projects or "WHERE p.id = ?" for one project.
 TASKS_LOG_QUERY = """
     SELECT
@@ -139,7 +149,7 @@ TASKS_LOG_QUERY = """
     FROM projects p
     LEFT JOIN tasks t ON t.project_id = p.id
     {where}
-    ORDER BY p.name, t.id DESC
+    {order}
 """
 
 
@@ -155,13 +165,22 @@ def group_tasks_by_project(rows):
     return list(projects.values())
 
 
-def fetch_log_projects(project_id=None):
+def fetch_log_projects(project_id=None, task_sort_by=None, task_sort_dir=None):
     conn = get_db()
     cur = conn.cursor()
     if project_id is not None:
-        cur.execute(TASKS_LOG_QUERY.format(where="WHERE p.id = ?"), (project_id,))
+        sort_by, sort_dir = parse_sort(
+            task_sort_by, task_sort_dir, TASK_SORT_COLUMNS, 'id', 'desc'
+        )
+        order = f"ORDER BY {TASK_SORT_COLUMNS[sort_by]} {sort_dir.upper()}"
+        cur.execute(
+            TASKS_LOG_QUERY.format(where="WHERE p.id = ?", order=order),
+            (project_id,),
+        )
     else:
-        cur.execute(TASKS_LOG_QUERY.format(where=""))
+        cur.execute(
+            TASKS_LOG_QUERY.format(where="", order="ORDER BY p.name, t.id DESC")
+        )
     rows = cur.fetchall()
     conn.close()
     return group_tasks_by_project(rows)
@@ -364,11 +383,23 @@ def log_view():
 
 @app.route('/log/project/<int:project_id>')
 def project_log_view(project_id):
-    projects = fetch_log_projects(project_id)
+    sort_by, sort_dir = parse_sort(
+        request.args.get('sort'),
+        request.args.get('dir'),
+        TASK_SORT_COLUMNS,
+        'id',
+        'desc',
+    )
+    projects = fetch_log_projects(project_id, sort_by, sort_dir)
     if not projects:
         flash('Project not found.', 'error')
         return redirect(url_for('log_view'))
-    return render_template('log_project.html', project=projects[0])
+    return render_template(
+        'log_project.html',
+        project=projects[0],
+        sort_by=sort_by,
+        sort_dir=sort_dir,
+    )
 
 
 @app.route('/delete_task', methods=['POST'])
@@ -382,6 +413,12 @@ def delete_task():
     conn.commit()
     conn.close()
     if project_id:
+        sort_by = request.form.get('sort')
+        sort_dir = request.form.get('dir')
+        if sort_by in TASK_SORT_COLUMNS and sort_dir in ('asc', 'desc'):
+            return redirect(
+                url_for('project_log_view', project_id=project_id, sort=sort_by, dir=sort_dir)
+            )
         return redirect(url_for('project_log_view', project_id=project_id))
     return redirect(url_for('log_view'))
 
@@ -416,19 +453,29 @@ def download_db():
 
 @app.route('/projects')
 def projects_view():
+    sort_by, sort_dir = parse_sort(
+        request.args.get('sort'),
+        request.args.get('dir'),
+        PROJECT_SORT_COLUMNS,
+        'name',
+        'asc',
+    )
     conn = get_db()
     cur = conn.cursor()
-    cur.execute("""
+    order_col = PROJECT_SORT_COLUMNS[sort_by]
+    cur.execute(f"""
         SELECT p.id, p.name, p.created_at, p.status,
                COUNT(t.id) AS task_count
         FROM projects p
         LEFT JOIN tasks t ON t.project_id = p.id
         GROUP BY p.id
-        ORDER BY p.name
+        ORDER BY {order_col} {sort_dir.upper()}
     """)
     projects = [dict(row) for row in cur.fetchall()]
     conn.close()
-    return render_template('projects.html', projects=projects)
+    return render_template(
+        'projects.html', projects=projects, sort_by=sort_by, sort_dir=sort_dir
+    )
 
 
 @app.route('/projects/create', methods=['POST'])
