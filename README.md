@@ -81,7 +81,7 @@ View all tasks grouped by project. Click a project name to open its dedicated pa
 
 ![1785910701331](image/README/1785910701331.png)
 
-#### Individual Project View with Task List
+### Individual Project View with Task List
 
 ![1785910736203](image/README/1785910736203.png)
 
