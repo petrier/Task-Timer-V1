@@ -2,7 +2,7 @@
 
 A lightweight local time tracker for projects and tasks. You don't need any accounts or external services, just Python running. This small Flask app runs on your machine and stores everything in a local SQLite file/db that sits inside the project folder.
 
-I originally built a simpler versio of this app to track work that needed very specific timing for tasks, with just pause and continue option on single **tasks**. In a way the first version was just an advanced version of the process of using timer and a notepad. I used this mainly in AI training work where I wanted to log very specific work time for tasks. I expanded this with a project/tasks structure that allows for more comprehensive record keeping for projects and tasks. Basically **tasks** are what you time, and you use **projects** to group them so you can keep an easy record of what you worked on.
+I originally built a simpler version of this app to track work that needed very specific timing for tasks, with just pause and continue option on single **tasks**. In a way the first version was just an advanced version of using timer and a notepad. I used this mainly in AI training work where I wanted to log very specific work time for tasks. I expanded this with a project/tasks structure that allows for more comprehensive record keeping for projects and tasks. Basically **tasks** are what you time, and you use **projects** to group them so you can keep an easy record of what you worked on. It's a simple app, but the point is you control all the data, and you can backup the database anywhere you want super easy, and it's very light to run.
 
 ## Why use this
 
