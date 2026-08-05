@@ -2,7 +2,7 @@
 
 A lightweight local time tracker for projects and tasks. You don't need any accounts or external services, just Python running. This small Flask app runs on your machine and stores everything in a local SQLite file/db that sits inside the project folder.
 
-I originally built a simpler versio of this app to track work that needed very specific timing for tasks, with just pause and continue option on single **tasks**. In a way it was just an advanced version of the process of using timer and a notepad. I used this mainly in AI training work where I wanted to log very specific work time for tasks. I expanded this with a project/tasks structure that allows for more comprehensive record keeping for projects and tasks. Basically **tasks** are what you time, and you use **projects** to group them so you can keep an easy record of what you worked on.
+I originally built a simpler versio of this app to track work that needed very specific timing for tasks, with just pause and continue option on single **tasks**. In a way the first version was just an advanced version of the process of using timer and a notepad. I used this mainly in AI training work where I wanted to log very specific work time for tasks. I expanded this with a project/tasks structure that allows for more comprehensive record keeping for projects and tasks. Basically **tasks** are what you time, and you use **projects** to group them so you can keep an easy record of what you worked on.
 
 ## Why use this
 
@@ -11,6 +11,7 @@ I originally built a simpler versio of this app to track work that needed very s
 - You have **reasonable level of flexibility** for a small app of this scale with unlimited tasks for any amount of projects, and clear overviews of the projects and tasks in UI.
 - **You also have multiple timers in the main timer UI** which simply means that you can add several task rows, but crucially, and by design, **you can run only one at a time**.
 - **Segment timing** is was key feature for me from the get go. As you start, stop, and resume tasks, the time entries are saved per segment.
+- There's a simple backup function that creates a copy of your whole database.
 
 ## Requirements
 
@@ -27,7 +28,7 @@ cd Timer_app
 pip install -r requirements.txt
 ```
 
-Of course using a virtual environment is usually the recommendation, but it's not required:
+Using a virtual environment is usually the recommendation, but it's not required:
 
 ```bash
 python -m venv venv
@@ -66,23 +67,23 @@ On first run, the app creates `database/timer.db` automatically within the proje
 
 Only one timer runs at a time. Starting another task automatically stops the current one.
 
-![Timer page](image/README/1782482401705.png)
+![1785910583107](image/README/1785910583107.png)
 
 ### Projects page
 
 Create and manage projects. Project names link to that project’s task log. A project can only be deleted when it has no tasks.
 
-![Projects page](image/README/1782482447975.png)
+![1785910642379](image/README/1785910642379.png)
 
 ### Task Log
 
-View all tasks grouped by project. Click a project name to open its dedicated log page.
+View all tasks grouped by project. Click a project name to open its dedicated page.
 
-![Task log](image/README/1782482503498.png)
+![1785910701331](image/README/1785910701331.png)
 
-#### Individual Project Task List
+#### Individual Project View with Task List
 
-![Individual project task list](image/README/1782482543658.png)
+![1785910736203](image/README/1785910736203.png)
 
 ## Project structure
 
