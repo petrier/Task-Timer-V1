@@ -117,7 +117,7 @@ def log_view():
     )
 
 
-@app.route('/log/project/<int:project_id>')
+@app.route('/projects/<int:project_id>')
 def project_log_view(project_id):
     project = queries.get_project_by_id(project_id)
     if project is None:
@@ -152,6 +152,20 @@ def delete_task():
     if project_id:
         return redirect(url_for('project_log_view', project_id=project_id, **sort_kwargs))
     return redirect(url_for('log_view', **sort_kwargs))
+
+
+@app.route('/log/project/<int:project_id>')
+def project_log_legacy_redirect(project_id):
+    return redirect(
+        url_for('project_log_view', project_id=project_id, **request.args)
+    )
+
+
+@app.route('/projects/project/<int:project_id>')
+def project_log_nested_legacy_redirect(project_id):
+    return redirect(
+        url_for('project_log_view', project_id=project_id, **request.args)
+    )
 
 
 # --- Database backup ---

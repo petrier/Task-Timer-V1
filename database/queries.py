@@ -48,6 +48,15 @@ def _task_log_order_clause(sort_by, sort_dir):
     return f'ORDER BY {column} {direction}, {tie_break}'
 
 
+def _default_global_order_clause():
+    """Open tasks first, most recently started on top; then closed by latest end time."""
+    return (
+        'ORDER BY (t.end_time IS NULL) DESC, '
+        'CASE WHEN t.end_time IS NULL THEN COALESCE(t.running_since, t.start_time) END DESC, '
+        't.end_time DESC, t.id DESC'
+    )
+
+
 def get_project_by_id(project_id):
     conn = get_db()
     row = conn.execute(
@@ -58,25 +67,32 @@ def get_project_by_id(project_id):
 
 
 def fetch_task_log(project_id=None, sort_by=None, sort_dir=None):
-    if project_id is not None:
-        default_field, default_dir = 'id', 'desc'
-    else:
-        default_field, default_dir = 'end', 'desc'
-
-    sort_by, sort_dir = parse_sort(
-        sort_by, sort_dir, LOG_SORT_COLUMNS, default_field, default_dir
-    )
-    order = _task_log_order_clause(sort_by, sort_dir)
     conn = get_db()
     if project_id is not None:
+        sort_by, sort_dir = parse_sort(
+            sort_by, sort_dir, LOG_SORT_COLUMNS, 'id', 'desc'
+        )
+        order = _task_log_order_clause(sort_by, sort_dir)
         rows = conn.execute(
             TASK_LOG_QUERY.format(where='WHERE p.id = ?', order=order),
             (project_id,),
         ).fetchall()
-    else:
+        return [dict(row) for row in rows], sort_by, sort_dir
+
+    if sort_by is None and sort_dir is None:
+        order = _default_global_order_clause()
         rows = conn.execute(
             TASK_LOG_QUERY.format(where='', order=order)
         ).fetchall()
+        return [dict(row) for row in rows], None, None
+
+    sort_by, sort_dir = parse_sort(
+        sort_by, sort_dir, LOG_SORT_COLUMNS, 'end', 'desc'
+    )
+    order = _task_log_order_clause(sort_by, sort_dir)
+    rows = conn.execute(
+        TASK_LOG_QUERY.format(where='', order=order)
+    ).fetchall()
     return [dict(row) for row in rows], sort_by, sort_dir
 
 
