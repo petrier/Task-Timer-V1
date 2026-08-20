@@ -91,9 +91,16 @@ View all tasks grouped by project. Click a project name to open its dedicated pa
 
 ```
 Timer_app/
-├── app.py              # Flask app, routes, database setup
+├── app.py              # Flask routes (thin handlers)
+├── database/           # Connection, schema, queries, timing; timer.db at runtime
+│   ├── connection.py
+│   ├── schema.py
+│   ├── queries.py
+│   ├── timing.py
+│   └── backup.py
+├── docs/
+│   └── SCHEMA.md       # Data model reference
 ├── requirements.txt
-├── database/           # Created at runtime (timer.db)
 ├── templates/          # Jinja HTML (shared layout)
 └── static/
     ├── css/
@@ -104,11 +111,13 @@ Timer_app/
 
 All data is stored locally in SQLite at `database/timer.db`. Use **Backup** in the app nav to download a dated copy (for example `timer-2026-07-10.db`). Your live database stays in place and is not modified by the download. Stop any running timers first if you want the backup to include time logged on the current segment as only completed Stop/Start cycles are written to the database.
 
+To reset the database during development, delete `database/timer.db` and restart the app. Schema version 2 is applied automatically on startup (see `docs/SCHEMA.md`).
+
 ## Important notes about the scope of the project
 
 This is a personal local tool, not a production web service. It assumes you run it on your own machine (default: `127.0.0.1`). It has no authentication, CSRF protection, or other hardening for internet or LAN deployment. The default `SECRET_KEY` is for local development only. Do not expose the app to a network without treating that as a deliberate, unsafe choice.
 
-Also, the supported way to run this is `python app.py` from the project root. The app is a single module, not a Python package. The database is initialized on that path only, not when loaded via WSGI or a production server.
+Also, the supported way to run this is `python app.py` from the project root. Timer and database logic live in `database/`; routes stay in `app.py`. The database is initialized on that path only, not when loaded via WSGI or a production server.
 
 ## License
 
