@@ -79,7 +79,7 @@ Create and manage projects. Project names link to that project’s task log. A p
 
 ### Task Log
 
-View all tasks grouped by project. Click a project name to open its dedicated page.
+View all tasks in one sortable table across every project. Default sort is by end time (latest finished tasks first); open tasks appear last. Sort by project, task ID, name, start, end, total time, or status. Project names are plain text on this page — open a project’s dedicated log from the Projects page.
 
 ![1785910701331](image/README/1785910701331.png)
 

@@ -9,7 +9,7 @@ from database.backup import create_db_backup
 from database import timing
 from database.timing import TimerError, transaction, format_duration
 from database import queries
-from database.queries import TASK_SORT_COLUMNS
+from database.queries import LOG_SORT_COLUMNS
 
 app = Flask(__name__, template_folder='templates', static_folder='static')
 app.secret_key = os.environ.get('SECRET_KEY', 'dev-secret-key')
@@ -108,25 +108,30 @@ def api_open_tasks():
 
 @app.route('/log')
 def log_view():
-    return render_template('log.html', projects=queries.fetch_log_projects())
+    tasks, sort_by, sort_dir = queries.fetch_task_log(
+        sort_by=request.args.get('sort'),
+        sort_dir=request.args.get('dir'),
+    )
+    return render_template(
+        'log.html', tasks=tasks, sort_by=sort_by, sort_dir=sort_dir
+    )
 
 
 @app.route('/log/project/<int:project_id>')
 def project_log_view(project_id):
-    sort_by, sort_dir = queries.parse_sort(
-        request.args.get('sort'),
-        request.args.get('dir'),
-        TASK_SORT_COLUMNS,
-        'id',
-        'desc',
-    )
-    projects = queries.fetch_log_projects(project_id, sort_by, sort_dir)
-    if not projects:
+    project = queries.get_project_by_id(project_id)
+    if project is None:
         flash('Project not found.', 'error')
         return redirect(url_for('log_view'))
+    tasks, sort_by, sort_dir = queries.fetch_task_log(
+        project_id=project_id,
+        sort_by=request.args.get('sort'),
+        sort_dir=request.args.get('dir'),
+    )
     return render_template(
         'log_project.html',
-        project=projects[0],
+        project=project,
+        tasks=tasks,
         sort_by=sort_by,
         sort_dir=sort_dir,
     )
@@ -137,15 +142,16 @@ def delete_task():
     task_id = request.form.get('task_id')
     project_id = request.form.get('project_id')
     queries.delete_task(task_id)
+
+    sort_by = request.form.get('sort')
+    sort_dir = request.form.get('dir')
+    sort_kwargs = {}
+    if sort_by in LOG_SORT_COLUMNS and sort_dir in ('asc', 'desc'):
+        sort_kwargs = {'sort': sort_by, 'dir': sort_dir}
+
     if project_id:
-        sort_by = request.form.get('sort')
-        sort_dir = request.form.get('dir')
-        if sort_by in TASK_SORT_COLUMNS and sort_dir in ('asc', 'desc'):
-            return redirect(
-                url_for('project_log_view', project_id=project_id, sort=sort_by, dir=sort_dir)
-            )
-        return redirect(url_for('project_log_view', project_id=project_id))
-    return redirect(url_for('log_view'))
+        return redirect(url_for('project_log_view', project_id=project_id, **sort_kwargs))
+    return redirect(url_for('log_view', **sort_kwargs))
 
 
 # --- Database backup ---

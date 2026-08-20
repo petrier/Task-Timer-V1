@@ -5,18 +5,7 @@
 {% block content %}
 <h1>Task Log</h1>
 
-{% if not projects %}
-<p class="muted">No projects or tasks recorded yet.</p>
-{% endif %}
-
-{% for project in projects %}
-<section class="log-project">
-  <h2>
-    <a href="{{ url_for('project_log_view', project_id=project.id) }}" class="project-link">{{ project.name }}</a>
-  </h2>
-  {% with tasks=project.tasks %}
-    {% include '_task_table.html' %}
-  {% endwith %}
-</section>
-{% endfor %}
+{% with tasks=tasks, sort_by=sort_by, sort_dir=sort_dir, sort_base_url=url_for('log_view'), show_project=true %}
+  {% include '_task_table.html' %}
+{% endwith %}
 {% endblock %}
