@@ -31,7 +31,7 @@
     {% for t in tasks %}
     <tr>
       {% if show_project %}
-      <td>{{ t.project_name }}</td>
+      <td><a href="{{ url_for('project_log_view', project_id=t.project_id) }}" class="project-link">{{ t.project_name }}</a></td>
       {% endif %}
       <td>{{ t.task_id }}</td>
       <td>{{ t.task_name }}</td>
