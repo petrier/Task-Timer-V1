@@ -19,9 +19,9 @@
     <tr>
       {{ sort_th('ID', 'id', sort_by, sort_dir, url_for('projects_view')) }}
       {{ sort_th('Name', 'name', sort_by, sort_dir, url_for('projects_view')) }}
-      <th scope="col">Created</th>
+      {{ sort_th('Created', 'created', sort_by, sort_dir, url_for('projects_view')) }}
       <th scope="col">Status</th>
-      <th scope="col">Tasks</th>
+      {{ sort_th('Tasks', 'tasks', sort_by, sort_dir, url_for('projects_view')) }}
       <th scope="col">Actions</th>
     </tr>
   </thead>

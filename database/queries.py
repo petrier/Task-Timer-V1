@@ -4,7 +4,12 @@ from datetime import datetime, timezone
 
 from .connection import get_db
 
-PROJECT_SORT_COLUMNS = {'id': 'p.id', 'name': 'p.name COLLATE NOCASE'}
+PROJECT_SORT_COLUMNS = {
+    'id': 'p.id',
+    'name': 'p.name COLLATE NOCASE',
+    'created': 'p.created_at',
+    'tasks': 'COUNT(t.id)',
+}
 
 LOG_SORT_COLUMNS = {
     'project': 'p.name COLLATE NOCASE',
