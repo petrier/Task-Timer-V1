@@ -4,22 +4,35 @@
   <thead>
     <tr>
       {% if sort_base_url is defined %}
+      {% if show_project %}
+      {{ sort_th('Project', 'project', sort_by, sort_dir, sort_base_url) }}
+      {% endif %}
       {{ sort_th('ID', 'id', sort_by, sort_dir, sort_base_url) }}
       {{ sort_th('Task', 'name', sort_by, sort_dir, sort_base_url) }}
+      {{ sort_th('Start', 'start', sort_by, sort_dir, sort_base_url) }}
+      {{ sort_th('End', 'end', sort_by, sort_dir, sort_base_url) }}
+      {{ sort_th('Total Time', 'total', sort_by, sort_dir, sort_base_url) }}
+      {{ sort_th('Status', 'status', sort_by, sort_dir, sort_base_url) }}
       {% else %}
+      {% if show_project %}
+      <th scope="col">Project</th>
+      {% endif %}
       <th scope="col">ID</th>
       <th scope="col">Task</th>
-      {% endif %}
       <th scope="col">Start</th>
       <th scope="col">End</th>
       <th scope="col">Total Time</th>
       <th scope="col">Status</th>
+      {% endif %}
       <th scope="col">Actions</th>
     </tr>
   </thead>
   <tbody>
     {% for t in tasks %}
     <tr>
+      {% if show_project %}
+      <td><a href="{{ url_for('project_log_view', project_id=t.project_id) }}" class="project-link">{{ t.project_name }}</a></td>
+      {% endif %}
       <td>{{ t.task_id }}</td>
       <td>{{ t.task_name }}</td>
       <td>{{ t.start_time[:19] if t.start_time else '-' }}</td>
@@ -30,12 +43,12 @@
         <form method="POST" action="{{ url_for('delete_task') }}" class="form-inline"
               onsubmit="return confirm('Delete this task and its time entries?');">
           <input type="hidden" name="task_id" value="{{ t.task_id }}" />
-          {% if project_id %}
+          {% if project_id is defined %}
           <input type="hidden" name="project_id" value="{{ project_id }}" />
+          {% endif %}
           {% if sort_by is defined %}
           <input type="hidden" name="sort" value="{{ sort_by }}" />
           <input type="hidden" name="dir" value="{{ sort_dir }}" />
-          {% endif %}
           {% endif %}
           <button type="submit" class="btn btn-ghost">Delete</button>
         </form>
@@ -45,5 +58,11 @@
   </tbody>
 </table>
 {% else %}
-<p class="muted">No tasks for this project.</p>
+<p class="muted">
+  {% if show_project is defined and not show_project %}
+  No tasks for this project.
+  {% else %}
+  No tasks recorded yet.
+  {% endif %}
+</p>
 {% endif %}

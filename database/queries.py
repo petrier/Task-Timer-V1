@@ -4,10 +4,24 @@ from datetime import datetime, timezone
 
 from .connection import get_db
 
-PROJECT_SORT_COLUMNS = {'id': 'p.id', 'name': 'p.name COLLATE NOCASE'}
-TASK_SORT_COLUMNS = {'id': 't.id', 'name': 't.name COLLATE NOCASE'}
+PROJECT_SORT_COLUMNS = {
+    'id': 'p.id',
+    'name': 'p.name COLLATE NOCASE',
+    'created': 'p.created_at',
+    'tasks': 'COUNT(t.id)',
+}
 
-TASKS_LOG_QUERY = """
+LOG_SORT_COLUMNS = {
+    'project': 'p.name COLLATE NOCASE',
+    'id': 't.id',
+    'name': 't.name COLLATE NOCASE',
+    'start': 't.start_time',
+    'end': 't.end_time',
+    'total': 't.total_seconds',
+    'status': 't.status',
+}
+
+TASK_LOG_QUERY = """
     SELECT
         p.id AS project_id,
         p.name AS project_name,
@@ -17,8 +31,8 @@ TASKS_LOG_QUERY = """
         t.end_time,
         t.total_seconds,
         t.status
-    FROM projects p
-    LEFT JOIN tasks t ON t.project_id = p.id
+    FROM tasks t
+    JOIN projects p ON p.id = t.project_id
     {where}
     {order}
 """
@@ -28,6 +42,63 @@ def parse_sort(sort_by, sort_dir, allowed_fields, default_field, default_dir):
     field = sort_by if sort_by in allowed_fields else default_field
     direction = sort_dir if sort_dir in ('asc', 'desc') else default_dir
     return field, direction
+
+
+def _task_log_order_clause(sort_by, sort_dir):
+    direction = sort_dir.upper()
+    tie_break = f't.id {direction}'
+    if sort_by == 'end':
+        return f'ORDER BY (t.end_time IS NULL) ASC, t.end_time {direction}, {tie_break}'
+    column = LOG_SORT_COLUMNS[sort_by]
+    return f'ORDER BY {column} {direction}, {tie_break}'
+
+
+def _default_global_order_clause():
+    """Open tasks first, most recently started on top; then closed by latest end time."""
+    return (
+        'ORDER BY (t.end_time IS NULL) DESC, '
+        'CASE WHEN t.end_time IS NULL THEN COALESCE(t.running_since, t.start_time) END DESC, '
+        't.end_time DESC, t.id DESC'
+    )
+
+
+def get_project_by_id(project_id):
+    conn = get_db()
+    row = conn.execute(
+        'SELECT id, name FROM projects WHERE id = ?',
+        (project_id,),
+    ).fetchone()
+    return dict(row) if row else None
+
+
+def fetch_task_log(project_id=None, sort_by=None, sort_dir=None):
+    conn = get_db()
+    if project_id is not None:
+        sort_by, sort_dir = parse_sort(
+            sort_by, sort_dir, LOG_SORT_COLUMNS, 'id', 'desc'
+        )
+        order = _task_log_order_clause(sort_by, sort_dir)
+        rows = conn.execute(
+            TASK_LOG_QUERY.format(where='WHERE p.id = ?', order=order),
+            (project_id,),
+        ).fetchall()
+        return [dict(row) for row in rows], sort_by, sort_dir
+
+    if sort_by is None and sort_dir is None:
+        order = _default_global_order_clause()
+        rows = conn.execute(
+            TASK_LOG_QUERY.format(where='', order=order)
+        ).fetchall()
+        return [dict(row) for row in rows], None, None
+
+    sort_by, sort_dir = parse_sort(
+        sort_by, sort_dir, LOG_SORT_COLUMNS, 'end', 'desc'
+    )
+    order = _task_log_order_clause(sort_by, sort_dir)
+    rows = conn.execute(
+        TASK_LOG_QUERY.format(where='', order=order)
+    ).fetchall()
+    return [dict(row) for row in rows], sort_by, sort_dir
 
 
 def get_active_projects():
@@ -71,35 +142,6 @@ def fetch_projects_with_counts(sort_by, sort_dir):
         ORDER BY {order_col} {sort_dir.upper()}
     """).fetchall()
     return [dict(row) for row in rows], sort_by, sort_dir
-
-
-def group_tasks_by_project(rows):
-    projects = {}
-    for row in rows:
-        pid = row['project_id']
-        if pid not in projects:
-            projects[pid] = {'id': pid, 'name': row['project_name'], 'tasks': []}
-        if row['task_id'] is not None:
-            projects[pid]['tasks'].append(dict(row))
-    return list(projects.values())
-
-
-def fetch_log_projects(project_id=None, task_sort_by=None, task_sort_dir=None):
-    conn = get_db()
-    if project_id is not None:
-        sort_by, sort_dir = parse_sort(
-            task_sort_by, task_sort_dir, TASK_SORT_COLUMNS, 'id', 'desc'
-        )
-        order = f"ORDER BY {TASK_SORT_COLUMNS[sort_by]} {sort_dir.upper()}"
-        rows = conn.execute(
-            TASKS_LOG_QUERY.format(where='WHERE p.id = ?', order=order),
-            (project_id,),
-        ).fetchall()
-    else:
-        rows = conn.execute(
-            TASKS_LOG_QUERY.format(where='', order='ORDER BY p.name, t.id DESC')
-        ).fetchall()
-    return group_tasks_by_project(rows)
 
 
 def create_project(name):

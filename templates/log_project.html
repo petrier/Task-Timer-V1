@@ -4,13 +4,13 @@
 
 {% block content %}
 <nav aria-label="Breadcrumb" class="breadcrumb">
-  <a href="{{ url_for('log_view') }}">Task Log</a>
+  <a href="{{ url_for('projects_view') }}">Projects</a>
   <span aria-hidden="true"> / </span>
   <span>{{ project.name }}</span>
 </nav>
 <h1>{{ project.name }}</h1>
 
-{% with tasks=project.tasks, project_id=project.id, sort_by=sort_by, sort_dir=sort_dir, sort_base_url=url_for('project_log_view', project_id=project.id) %}
+{% with tasks=tasks, project_id=project.id, sort_by=sort_by, sort_dir=sort_dir, sort_base_url=url_for('project_log_view', project_id=project.id), show_project=false %}
   {% include '_task_table.html' %}
 {% endwith %}
 {% endblock %}
