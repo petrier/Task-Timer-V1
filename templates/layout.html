@@ -21,7 +21,7 @@
       <a href="{{ url_for('index') }}" class="nav-link{% if request.endpoint == 'index' %} nav-link--active{% endif %}"{% if request.endpoint == 'index' %} aria-current="page"{% endif %}>Timer</a>
       <a href="{{ url_for('projects_view') }}" class="nav-link{% if request.endpoint in ('projects_view', 'create_project', 'delete_project', 'project_log_view') %} nav-link--active{% endif %}"{% if request.endpoint in ('projects_view', 'create_project', 'delete_project', 'project_log_view') %} aria-current="page"{% endif %}>Projects</a>
       <a href="{{ url_for('log_view') }}" class="nav-link{% if request.endpoint == 'log_view' %} nav-link--active{% endif %}"{% if request.endpoint == 'log_view' %} aria-current="page"{% endif %}>Task Log</a>
-      <a href="{{ url_for('backup_view') }}" class="nav-link{% if request.endpoint in ('backup_view', 'download_db') %} nav-link--active{% endif %}"{% if request.endpoint in ('backup_view', 'download_db') %} aria-current="page"{% endif %}>Backup</a>
+      <a href="{{ url_for('backup_view') }}" class="nav-link{% if request.endpoint in ('backup_view', 'download_db', 'export_csv') %} nav-link--active{% endif %}"{% if request.endpoint in ('backup_view', 'download_db', 'export_csv') %} aria-current="page"{% endif %}>Backup &amp; Export</a>
     </nav>
     <main>
       {% with messages = get_flashed_messages(with_categories=true) %}

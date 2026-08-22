@@ -123,5 +123,5 @@ Unique case-insensitively via `idx_projects_name_unique` (`COLLATE NOCASE`).
 | Feature | Notes |
 |---|---|
 | Flat Task Log / sorting | Read-only `fetch_task_log()` over `tasks` ⋈ `projects` |
-| CSV export (planned) | Same join; optional segment rows |
+| CSV export | Same `fetch_task_log()` join; optional `time_entries` rows via `?segments=1` |
 | `.db` backup | File copy via `sqlite3.Connection.backup()` |
