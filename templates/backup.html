@@ -1,35 +1,48 @@
-{% extends 'layout.html' %} {% block title %}Backup - Task Timer{% endblock %}
-{% block content %}
+{% extends 'layout.html' %} {% block title %}Backup & Export - Task Timer{%
+endblock %} {% block content %}
 <div class="page-header">
-	<h1>Backup</h1>
+	<h1>Backup &amp; Export</h1>
 </div>
 
-<ul class="backup-list">
-	<li>
-		All your projects, tasks, and time entries are stored in a local SQLite
-		file (<code>database/timer.db</code>). Use the button below to download a
-		backup of your database.
-	</li>
-	<li>
-		Stop any active running timer before downloading if you want the backup to
-		include the time logged on that task so far.
-	</li>
-	<li>
-		Paused tasks (stopped but not ended) are fully included. Only the current
-		running segment, meaning the time since you last started a task that hasn't been
-		stopped yet, is not in the database until you press "Stop".
-	</li>
-	<li>
-		If you restore by replacing <code>database/timer.db</code> with a backup,
-		those paused open tasks show up on the Timer page with their logged time
-		and you can press "Start" to continue them as usual.
-	</li>
-	<li>The download does not change or delete your live data.</li>
-</ul>
-
-<p class="backup-actions">
+<section class="panel">
+	<h2>Backup</h2>
+	<p class="panel-copy">
+		Download a copy of the SQLite database for restore. Live data is not
+		changed. Stop a running timer first if you want the current segment
+		included. Paused tasks are stored.
+	</p>
 	<a href="{{ url_for('download_db') }}" class="btn btn-teal"
 		>Download database</a
 	>
-</p>
+</section>
+
+<section class="panel">
+	<h2>Export</h2>
+	<p class="panel-copy">
+		Download a spreadsheet of tasks for one project or all projects. CSV is
+		for integration with other project management tools and archiving, not for
+		restore.
+	</p>
+	<form method="GET" action="{{ url_for('export_csv') }}">
+		<div class="task-row-fields">
+			<div class="field">
+				<h3>Project</h3>
+				<select name="project" aria-label="Project">
+					<option value="">All projects</option>
+					{% for p in projects %}
+					<option value="{{ p.id }}">{{ p.name }}</option>
+					{% endfor %}
+				</select>
+			</div>
+			<div class="field">
+				<h3>Include segments</h3>
+				<label class="checkbox-label">
+					<input type="checkbox" name="segments" value="1" />
+					Time entry rows
+				</label>
+			</div>
+		</div>
+		<button type="submit" class="btn btn-coral">Export CSV</button>
+	</form>
+</section>
 {% endblock %}

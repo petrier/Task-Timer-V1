@@ -109,6 +109,26 @@ def get_active_projects():
     return [dict(row) for row in rows]
 
 
+def fetch_time_entries(task_ids):
+    if not task_ids:
+        return {}
+    placeholders = ','.join('?' * len(task_ids))
+    conn = get_db()
+    rows = conn.execute(
+        f"""
+        SELECT id, task_id, start_time, end_time, duration_seconds
+        FROM time_entries
+        WHERE task_id IN ({placeholders})
+        ORDER BY task_id, id
+        """,
+        tuple(task_ids),
+    ).fetchall()
+    by_task = {}
+    for row in rows:
+        by_task.setdefault(row['task_id'], []).append(dict(row))
+    return by_task
+
+
 def fetch_open_tasks():
     conn = get_db()
     rows = conn.execute("""

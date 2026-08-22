@@ -13,7 +13,7 @@ Basically **tasks** are what you time, and you use **projects** to group them so
 - You have **reasonable level of flexibility** for a small app of this scale with unlimited tasks for any amount of projects, and clear overviews of the projects and tasks in UI.
 - **You also have multiple timers in the main timer UI** which simply means that you can add several task rows, but crucially, and by design, **you can run only one at a time**.
 - **Segment timing** is was key feature for me from the get go. As you start, stop, and resume tasks, the time entries are saved per segment.
-- There's a simple backup function that creates a copy of your whole database.
+- There's a simple backup function that creates a copy of your whole database, plus CSV export for a project or everything.
 
 ## Requirements
 
@@ -79,7 +79,7 @@ Create and manage projects. Project names link to that project’s task log. A p
 
 ### Task Log
 
-View all tasks in one sortable table across every project. By default, open tasks appear first (most recently started on top), followed by closed tasks by latest end time. Sort by project, task ID, name, start, end, total time, or status. Project names are plain text on this page — open a project’s dedicated log from the Projects page.
+View all tasks in one sortable table across every project. By default, open tasks appear first (the most recently started first), then closed tasks with the most recently closed first. Sort by project, task ID, name, start, end, total time, or status. Project names link to that project’s task log.
 
 ![1785910701331](image/README/1785910701331.png)
 
@@ -97,7 +97,8 @@ Timer_app/
 │   ├── schema.py
 │   ├── queries.py
 │   ├── timing.py
-│   └── backup.py
+│   ├── backup.py
+│   └── export.py
 ├── docs/
 │   └── SCHEMA.md       # Data model reference
 ├── requirements.txt
@@ -109,7 +110,7 @@ Timer_app/
 
 ## Data
 
-All data is stored locally in SQLite at `database/timer.db`. Use **Backup** in the app nav to download a dated copy (for example `timer-2026-07-10.db`). Your live database stays in place and is not modified by the download. Stop any running timers first if you want the backup to include time logged on the current segment as only completed Stop/Start cycles are written to the database.
+All data is stored locally in SQLite at `database/timer.db`. Use **Backup & Export** in the nav to download a dated `.db` copy (for example `timer-2026-07-10.db`) or a CSV of one project or all projects. Restore from the `.db` file only — CSV is a human-readable archive, not an import. Your live database is not modified by either download. Stop any running timers first if you want the current segment included; only completed Start→Stop cycles are written to the database.
 
 To reset the database during development, delete `database/timer.db` and restart the app. Schema version 2 is applied automatically on startup (see `docs/SCHEMA.md`).
 

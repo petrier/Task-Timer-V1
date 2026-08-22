@@ -6,6 +6,7 @@ import os
 from database.connection import DB_PATH, get_db, init_app as init_db_app
 from database.schema import init_db
 from database.backup import create_db_backup
+from database.export import csv_filename, export_tasks_csv
 from database import timing
 from database.timing import TimerError, transaction, format_duration
 from database import queries
@@ -172,7 +173,9 @@ def project_log_nested_legacy_redirect(project_id):
 
 @app.route('/backup')
 def backup_view():
-    return render_template('backup.html')
+    return render_template(
+        'backup.html', projects=queries.get_active_projects()
+    )
 
 
 @app.route('/download-db')
@@ -191,6 +194,40 @@ def download_db():
         )
     except Exception:
         flash('Could not create backup. Please try again.', 'error')
+        return redirect(url_for('backup_view'))
+
+
+@app.route('/export/csv')
+def export_csv():
+    raw_project = (request.args.get('project') or '').strip()
+    include_segments = request.args.get('segments') == '1'
+    project_id = None
+    project_name = None
+
+    if raw_project:
+        try:
+            project_id = int(raw_project)
+        except ValueError:
+            flash('Invalid project.', 'error')
+            return redirect(url_for('backup_view'))
+        project = queries.get_project_by_id(project_id)
+        if project is None:
+            flash('Project not found.', 'error')
+            return redirect(url_for('backup_view'))
+        project_name = project['name']
+
+    try:
+        buffer = export_tasks_csv(
+            project_id=project_id, include_segments=include_segments
+        )
+        return send_file(
+            buffer,
+            mimetype='text/csv',
+            as_attachment=True,
+            download_name=csv_filename(project_name),
+        )
+    except Exception:
+        flash('Could not create export. Please try again.', 'error')
         return redirect(url_for('backup_view'))
 
 
