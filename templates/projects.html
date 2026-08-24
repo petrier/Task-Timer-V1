@@ -41,7 +41,14 @@
           <button type="submit" class="btn btn-ghost">Delete</button>
         </form>
         {% else %}
-        <span class="muted">Has tasks</span>
+        <button
+          type="button"
+          class="btn btn-ghost export-open"
+          data-project-id="{{ p.id }}"
+          data-project-name="{{ p.name }}"
+        >
+          Export
+        </button>
         {% endif %}
       </td>
     </tr>
@@ -52,4 +59,27 @@
     {% endfor %}
   </tbody>
 </table>
+
+<dialog class="export-dialog" id="export-dialog" aria-labelledby="export-dialog-title">
+  <form method="GET" action="{{ url_for('export_csv') }}" class="export-dialog-form">
+    <h2 id="export-dialog-title">Export CSV</h2>
+    <p class="panel-copy">
+      Download tasks for <strong id="export-project-label"></strong>. CSV is for
+      archiving and other tools, not for restore.
+    </p>
+    <input type="hidden" name="project" id="export-project-id" value="" />
+    <label class="checkbox-label">
+      <input type="checkbox" name="segments" value="1" id="export-segments" />
+      Time entry rows
+    </label>
+    <div class="export-dialog-actions">
+      <button type="button" class="btn btn-ghost" id="export-cancel">Cancel</button>
+      <button type="submit" class="btn btn-coral">Export CSV</button>
+    </div>
+  </form>
+</dialog>
+{% endblock %}
+
+{% block scripts %}
+<script src="{{ url_for('static', filename='js/project-export.js') }}" defer></script>
 {% endblock %}
