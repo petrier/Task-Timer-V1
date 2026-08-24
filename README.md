@@ -118,7 +118,25 @@ To reset the database during development, delete `database/timer.db` and restart
 
 This is a personal local tool, not a production web service. It assumes you run it on your own machine (default: `127.0.0.1`). It has no authentication, CSRF protection, or other hardening for internet or LAN deployment. The default `SECRET_KEY` is for local development only. Do not expose the app to a network without treating that as a deliberate, unsafe choice.
 
-Also, the supported way to run this is `python app.py` from the project root. Timer and database logic live in `database/`; routes stay in `app.py`. The database is initialized on that path only, not when loaded via WSGI or a production server.
+Also, the simplest supported way to run this is still `python app.py` from the project root. Timer and database logic live in `database/`; routes stay in `app.py`. For tooling or future deployment experiments, the app can also be created via `create_app(db_path=None)` so initialization follows the configured database path.
+
+## Application factory assessment
+
+This project now exposes a small `create_app(db_path=None)` factory in `app.py` while keeping `python app.py` as the simplest way to run it locally.
+
+Why that light refactor is useful now:
+
+- the database layer already had an `init_app(app)` hook for request teardown, so adding app-level configuration was low risk
+- a factory makes it easier to point the app at a separate SQLite file for isolated testing or future WSGI use
+- startup behavior is clearer because the configured database path now flows through Flask app config
+
+Why a larger refactor can still wait:
+
+- the app is still small enough that a single route module is easy to follow
+- the heavier logic already lives under `database/`, so the current structure is not under strong pressure yet
+- moving everything to blueprints, config classes, or a package layout would add more churn than clear value for a local-only tool of this size
+
+So the fair assessment at this stage is: **yes to a light application factory, no need yet for a broader architectural rewrite.**
 
 ## License
 
