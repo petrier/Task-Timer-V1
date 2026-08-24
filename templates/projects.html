@@ -20,7 +20,6 @@
       {{ sort_th('ID', 'id', sort_by, sort_dir, url_for('projects_view')) }}
       {{ sort_th('Name', 'name', sort_by, sort_dir, url_for('projects_view')) }}
       {{ sort_th('Created', 'created', sort_by, sort_dir, url_for('projects_view')) }}
-      <th scope="col">Status</th>
       {{ sort_th('Tasks', 'tasks', sort_by, sort_dir, url_for('projects_view')) }}
       <th scope="col">Actions</th>
     </tr>
@@ -31,7 +30,6 @@
       <td>{{ p.id }}</td>
       <td><a href="{{ url_for('project_log_view', project_id=p.id) }}" class="project-link">{{ p.name }}</a></td>
       <td>{{ p.created_at[:19] if p.created_at else '-' }}</td>
-      <td>{{ p.status }}</td>
       <td>{{ p.task_count }}</td>
       <td>
         {% if p.task_count == 0 %}
@@ -56,7 +54,7 @@
     </tr>
     {% else %}
     <tr>
-      <td colspan="6">No projects yet. Create one above or from the timer page.</td>
+      <td colspan="5">No projects yet. Create one above or from the timer page.</td>
     </tr>
     {% endfor %}
   </tbody>
