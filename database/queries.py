@@ -147,6 +147,13 @@ def fetch_open_tasks():
     return [dict(row) for row in rows]
 
 
+def count_projects_and_tasks():
+    conn = get_db()
+    project_count = conn.execute('SELECT COUNT(*) AS n FROM projects').fetchone()['n']
+    task_count = conn.execute('SELECT COUNT(*) AS n FROM tasks').fetchone()['n']
+    return project_count, task_count
+
+
 def fetch_projects_with_counts(sort_by, sort_dir):
     sort_by, sort_dir = parse_sort(
         sort_by, sort_dir, PROJECT_SORT_COLUMNS, 'name', 'asc'
@@ -188,3 +195,21 @@ def delete_project(project_id):
 def delete_task(task_id):
     conn = get_db()
     conn.execute('DELETE FROM tasks WHERE id = ?', (task_id,))
+
+
+def delete_tasks(task_ids):
+    ids = []
+    for raw in task_ids:
+        try:
+            ids.append(int(raw))
+        except (TypeError, ValueError):
+            continue
+    if not ids:
+        return 0
+    placeholders = ','.join('?' * len(ids))
+    conn = get_db()
+    cur = conn.execute(
+        f'DELETE FROM tasks WHERE id IN ({placeholders})',
+        ids,
+    )
+    return cur.rowcount

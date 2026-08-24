@@ -3,7 +3,29 @@
 {% block title %}Task Log - Task Timer{% endblock %}
 
 {% block content %}
-<h1>Task Log</h1>
+<div class="log-heading">
+  <div class="log-heading-main">
+    <h1>Task Log</h1>
+    <div class="log-stats">
+      <span class="btn btn-ghost log-stat">
+        {{ project_count }} project{{ '' if project_count == 1 else 's' }}
+      </span>
+      <span class="btn btn-ghost log-stat">
+        {{ task_count }} task{{ '' if task_count == 1 else 's' }}
+      </span>
+    </div>
+    <button
+      type="submit"
+      form="task-bulk-delete"
+      class="btn btn-ghost task-select-delete"
+      hidden
+      disabled
+    >
+      Delete selected
+    </button>
+  </div>
+  <span class="task-select-count" hidden aria-live="polite">0 selected</span>
+</div>
 
 {% with tasks=tasks, sort_by=sort_by, sort_dir=sort_dir, sort_base_url=url_for('log_view'), show_project=true %}
   {% include '_task_table.html' %}

@@ -38,5 +38,8 @@
     {% if request.endpoint == 'index' %}
     <script src="{{ url_for('static', filename='js/timer.js') }}" defer></script>
     {% endif %}
+    {% if request.endpoint in ('log_view', 'project_log_view') %}
+    <script src="{{ url_for('static', filename='js/task-select.js') }}" defer></script>
+    {% endif %}
   </body>
 </html>
