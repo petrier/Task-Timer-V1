@@ -1,62 +1,104 @@
 {% from '_sort_th.html' import sort_th %}
 {% if tasks %}
-<table class="data-table">
-  <thead>
-    <tr>
-      {% if sort_base_url is defined %}
-      {% if show_project %}
-      {{ sort_th('Project', 'project', sort_by, sort_dir, sort_base_url) }}
-      {% endif %}
-      {{ sort_th('ID', 'id', sort_by, sort_dir, sort_base_url) }}
-      {{ sort_th('Task', 'name', sort_by, sort_dir, sort_base_url) }}
-      {{ sort_th('Start', 'start', sort_by, sort_dir, sort_base_url) }}
-      {{ sort_th('End', 'end', sort_by, sort_dir, sort_base_url) }}
-      {{ sort_th('Total Time', 'total', sort_by, sort_dir, sort_base_url) }}
-      {{ sort_th('Status', 'status', sort_by, sort_dir, sort_base_url) }}
-      {% else %}
-      {% if show_project %}
-      <th scope="col">Project</th>
-      {% endif %}
-      <th scope="col">ID</th>
-      <th scope="col">Task</th>
-      <th scope="col">Start</th>
-      <th scope="col">End</th>
-      <th scope="col">Total Time</th>
-      <th scope="col">Status</th>
-      {% endif %}
-      <th scope="col">Actions</th>
-    </tr>
-  </thead>
-  <tbody>
-    {% for t in tasks %}
-    <tr>
-      {% if show_project %}
-      <td><a href="{{ url_for('project_log_view', project_id=t.project_id) }}" class="project-link">{{ t.project_name }}</a></td>
-      {% endif %}
-      <td>{{ t.task_id }}</td>
-      <td>{{ t.task_name }}</td>
-      <td>{{ t.start_time[:19] if t.start_time else '-' }}</td>
-      <td>{{ t.end_time[:19] if t.end_time else '-' }}</td>
-      <td>{{ t.total_seconds | duration }}</td>
-      <td><span class="status-badge status-{{ t.status }}">{{ t.status }}</span></td>
-      <td>
-        <form method="POST" action="{{ url_for('delete_task') }}" class="form-inline"
-              onsubmit="return confirm('Delete this task and its time entries?');">
-          <input type="hidden" name="task_id" value="{{ t.task_id }}" />
-          {% if project_id is defined %}
-          <input type="hidden" name="project_id" value="{{ project_id }}" />
-          {% endif %}
-          {% if sort_by is defined %}
-          <input type="hidden" name="sort" value="{{ sort_by }}" />
-          <input type="hidden" name="dir" value="{{ sort_dir }}" />
-          {% endif %}
-          <button type="submit" class="btn btn-ghost">Delete</button>
-        </form>
-      </td>
-    </tr>
-    {% endfor %}
-  </tbody>
-</table>
+{% set select_scope = 'log' if show_project else 'project' %}
+<div
+  class="task-select"
+  data-task-select
+  data-scope="{{ select_scope }}"
+  {% if project_name is defined %}data-project-name="{{ project_name }}"{% endif %}
+>
+  <form
+    id="task-bulk-delete"
+    method="POST"
+    action="{{ url_for('delete_tasks') }}"
+    class="task-select-form"
+    autocomplete="off"
+  >
+    {% if project_id is defined %}
+    <input type="hidden" name="project_id" value="{{ project_id }}" />
+    {% endif %}
+    {% if sort_by is defined %}
+    <input type="hidden" name="sort" value="{{ sort_by }}" />
+    <input type="hidden" name="dir" value="{{ sort_dir }}" />
+    {% endif %}
+  </form>
+  <table class="data-table">
+    <thead>
+      <tr>
+        <th scope="col" class="task-select-col">
+          <input
+            type="checkbox"
+            class="task-select-all"
+            aria-label="Select all tasks"
+          />
+        </th>
+        {% if sort_base_url is defined %}
+        {% if show_project %}
+        {{ sort_th('Project', 'project', sort_by, sort_dir, sort_base_url) }}
+        {% endif %}
+        {{ sort_th('ID', 'id', sort_by, sort_dir, sort_base_url) }}
+        {{ sort_th('Task', 'name', sort_by, sort_dir, sort_base_url) }}
+        {{ sort_th('Start', 'start', sort_by, sort_dir, sort_base_url) }}
+        {{ sort_th('End', 'end', sort_by, sort_dir, sort_base_url) }}
+        {{ sort_th('Total Time', 'total', sort_by, sort_dir, sort_base_url) }}
+        {{ sort_th('Status', 'status', sort_by, sort_dir, sort_base_url) }}
+        {% else %}
+        {% if show_project %}
+        <th scope="col">Project</th>
+        {% endif %}
+        <th scope="col">ID</th>
+        <th scope="col">Task</th>
+        <th scope="col">Start</th>
+        <th scope="col">End</th>
+        <th scope="col">Total Time</th>
+        <th scope="col">Status</th>
+        {% endif %}
+        <th scope="col">Actions</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for t in tasks %}
+      <tr>
+        <td class="task-select-cell">
+          <input
+            type="checkbox"
+            class="task-select-row"
+            name="task_id"
+            value="{{ t.task_id }}"
+            form="task-bulk-delete"
+            aria-label="Select task {{ t.task_name }}"
+          />
+        </td>
+        {% if show_project %}
+        <td><a href="{{ url_for('project_log_view', project_id=t.project_id) }}" class="project-link">{{ t.project_name }}</a></td>
+        {% endif %}
+        <td>{{ t.task_id }}</td>
+        <td>{{ t.task_name }}</td>
+        <td>{{ t.start_time[:19] if t.start_time else '-' }}</td>
+        <td>{{ t.end_time[:19] if t.end_time else '-' }}</td>
+        <td>{{ t.total_seconds | duration }}</td>
+        <td><span class="status-badge status-{{ t.status }}">{{ t.status }}</span></td>
+        <td>
+          <form method="POST" action="{{ url_for('delete_task') }}" class="form-inline"
+                data-confirm-title="Delete this task?"
+                data-confirm="This will also delete its time entries."
+                data-confirm-label="Delete">
+            <input type="hidden" name="task_id" value="{{ t.task_id }}" />
+            {% if project_id is defined %}
+            <input type="hidden" name="project_id" value="{{ project_id }}" />
+            {% endif %}
+            {% if sort_by is defined %}
+            <input type="hidden" name="sort" value="{{ sort_by }}" />
+            <input type="hidden" name="dir" value="{{ sort_dir }}" />
+            {% endif %}
+            <button type="submit" class="btn btn-ghost">Delete</button>
+          </form>
+        </td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
 {% else %}
 <p class="muted">
   {% if show_project is defined and not show_project %}

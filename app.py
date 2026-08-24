@@ -113,8 +113,14 @@ def log_view():
         sort_by=request.args.get('sort'),
         sort_dir=request.args.get('dir'),
     )
+    project_count, task_count = queries.count_projects_and_tasks()
     return render_template(
-        'log.html', tasks=tasks, sort_by=sort_by, sort_dir=sort_dir
+        'log.html',
+        tasks=tasks,
+        sort_by=sort_by,
+        sort_dir=sort_dir,
+        project_count=project_count,
+        task_count=task_count,
     )
 
 
@@ -135,15 +141,12 @@ def project_log_view(project_id):
         tasks=tasks,
         sort_by=sort_by,
         sort_dir=sort_dir,
+        task_count=len(tasks),
     )
 
 
-@app.route('/delete_task', methods=['POST'])
-def delete_task():
-    task_id = request.form.get('task_id')
+def _log_redirect_after_delete():
     project_id = request.form.get('project_id')
-    queries.delete_task(task_id)
-
     sort_by = request.form.get('sort')
     sort_dir = request.form.get('dir')
     sort_kwargs = {}
@@ -153,6 +156,25 @@ def delete_task():
     if project_id:
         return redirect(url_for('project_log_view', project_id=project_id, **sort_kwargs))
     return redirect(url_for('log_view', **sort_kwargs))
+
+
+@app.route('/delete_task', methods=['POST'])
+def delete_task():
+    task_id = request.form.get('task_id')
+    queries.delete_task(task_id)
+    return _log_redirect_after_delete()
+
+
+@app.route('/delete_tasks', methods=['POST'])
+def delete_tasks():
+    deleted = queries.delete_tasks(request.form.getlist('task_id'))
+    if deleted == 1:
+        flash('Deleted 1 task.', 'success')
+    elif deleted > 1:
+        flash(f'Deleted {deleted} tasks.', 'success')
+    else:
+        flash('No tasks were deleted.', 'error')
+    return _log_redirect_after_delete()
 
 
 @app.route('/log/project/<int:project_id>')

@@ -104,7 +104,7 @@ class TaskTimerRow {
 	async createProject() {
 		const name = this.newProjectName.value.trim();
 		if (!name) {
-			alert("Please enter a project name");
+			await window.appAlert({ body: "Please enter a project name." });
 			return;
 		}
 
@@ -116,7 +116,9 @@ class TaskTimerRow {
 
 		if (!response.ok) {
 			const err = await response.json();
-			alert(err.error || "Could not create project");
+			await window.appAlert({
+				body: err.error || "Could not create project",
+			});
 			return;
 		}
 
@@ -178,11 +180,11 @@ class TaskTimerRow {
 		const taskName = this.taskNameInput.value.trim();
 
 		if (!projectId || projectId === "__new__") {
-			alert("Please select a project");
+			await window.appAlert({ body: "Please select a project." });
 			return;
 		}
 		if (!taskName) {
-			alert("Please enter a task name");
+			await window.appAlert({ body: "Please enter a task name." });
 			return;
 		}
 
@@ -201,7 +203,9 @@ class TaskTimerRow {
 
 		if (!response.ok) {
 			const err = await response.json();
-			alert(err.error || "Could not start task");
+			await window.appAlert({
+				body: err.error || "Could not start task",
+			});
 			return;
 		}
 
@@ -231,7 +235,7 @@ class TaskTimerRow {
 		});
 
 		if (!response.ok) {
-			alert("Could not save time segment");
+			await window.appAlert({ body: "Could not save time segment." });
 			return;
 		}
 
@@ -255,7 +259,7 @@ class TaskTimerRow {
 		});
 
 		if (!response.ok) {
-			alert("Could not end task");
+			await window.appAlert({ body: "Could not end task." });
 			return;
 		}
 
@@ -278,16 +282,21 @@ class TaskTimerRow {
 		if (activeRow === this) activeRow = null;
 	}
 
-	remove() {
+	async remove() {
 		if (this.isRunning) {
-			alert("Stop the timer before removing this row");
+			await window.appAlert({
+				title: "Timer is running",
+				body: "Stop the timer before removing this row.",
+			});
 			return;
 		}
-		if (
-			this.taskId &&
-			!confirm("This task is still open. Remove the row anyway?")
-		) {
-			return;
+		if (this.taskId) {
+			const ok = await window.appConfirm({
+				title: "Remove open task?",
+				body: "This task is still open. Remove the row anyway?",
+				confirmLabel: "Remove",
+			});
+			if (!ok) return;
 		}
 		this.el.remove();
 		const idx = taskRows.indexOf(this);

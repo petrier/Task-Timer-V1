@@ -8,9 +8,28 @@
   <span aria-hidden="true"> / </span>
   <span>{{ project.name }}</span>
 </nav>
-<h1>{{ project.name }}</h1>
+<div class="log-heading">
+  <div class="log-heading-main">
+    <h1>{{ project.name }}</h1>
+    <div class="log-stats">
+      <span class="btn btn-ghost log-stat">
+        {{ task_count }} task{{ '' if task_count == 1 else 's' }}
+      </span>
+    </div>
+    <button
+      type="submit"
+      form="task-bulk-delete"
+      class="btn btn-ghost task-select-delete"
+      hidden
+      disabled
+    >
+      Delete selected
+    </button>
+  </div>
+  <span class="task-select-count" hidden aria-live="polite">0 selected</span>
+</div>
 
-{% with tasks=tasks, project_id=project.id, sort_by=sort_by, sort_dir=sort_dir, sort_base_url=url_for('project_log_view', project_id=project.id), show_project=false %}
+{% with tasks=tasks, project_id=project.id, project_name=project.name, sort_by=sort_by, sort_dir=sort_dir, sort_base_url=url_for('project_log_view', project_id=project.id), show_project=false %}
   {% include '_task_table.html' %}
 {% endwith %}
 {% endblock %}
