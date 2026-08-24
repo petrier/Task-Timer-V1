@@ -25,6 +25,19 @@ def utc_now():
     return datetime.now(timezone.utc)
 
 
+def format_local_datetime(value):
+    """Show a stored UTC ISO timestamp in the machine's local timezone."""
+    if not value:
+        return '-'
+    text = str(value).strip()
+    if text.endswith('Z'):
+        text = text[:-1] + '+00:00'
+    dt = datetime.fromisoformat(text)
+    if dt.tzinfo is None:
+        dt = dt.replace(tzinfo=timezone.utc)
+    return dt.astimezone().strftime('%Y-%m-%d %H:%M:%S')
+
+
 def format_duration(seconds):
     if not seconds:
         return '00:00:00'

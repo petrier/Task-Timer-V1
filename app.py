@@ -8,7 +8,7 @@ from database.schema import init_db
 from database.backup import create_db_backup
 from database.export import csv_filename, export_tasks_csv
 from database import timing
-from database.timing import TimerError, transaction, format_duration
+from database.timing import TimerError, transaction, format_duration, format_local_datetime
 from database import queries
 from database.queries import LOG_SORT_COLUMNS
 
@@ -16,6 +16,7 @@ app = Flask(__name__, template_folder='templates', static_folder='static')
 app.secret_key = os.environ.get('SECRET_KEY', 'dev-secret-key')
 
 app.jinja_env.filters['duration'] = format_duration
+app.jinja_env.filters['localdt'] = format_local_datetime
 
 init_db_app(app)
 init_db(DB_PATH)

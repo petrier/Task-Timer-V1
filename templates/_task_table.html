@@ -74,8 +74,8 @@
         {% endif %}
         <td>{{ t.task_id }}</td>
         <td>{{ t.task_name }}</td>
-        <td>{{ t.start_time[:19] if t.start_time else '-' }}</td>
-        <td>{{ t.end_time[:19] if t.end_time else '-' }}</td>
+        <td>{{ t.start_time | localdt }}</td>
+        <td>{{ t.end_time | localdt }}</td>
         <td>{{ t.total_seconds | duration }}</td>
         <td><span class="status-badge status-{{ t.status }}">{{ t.status }}</span></td>
         <td>

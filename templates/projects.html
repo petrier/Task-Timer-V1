@@ -29,7 +29,7 @@
     <tr>
       <td>{{ p.id }}</td>
       <td><a href="{{ url_for('project_log_view', project_id=p.id) }}" class="project-link">{{ p.name }}</a></td>
-      <td>{{ p.created_at[:19] if p.created_at else '-' }}</td>
+      <td>{{ p.created_at | localdt }}</td>
       <td>{{ p.task_count }}</td>
       <td>
         {% if p.task_count == 0 %}

@@ -6,6 +6,7 @@ import re
 from datetime import datetime
 
 from .queries import fetch_task_log, fetch_time_entries
+from .timing import format_local_datetime
 
 TASK_COLUMNS = [
     'project_id',
@@ -52,6 +53,12 @@ def export_tasks_csv(project_id=None, include_segments=False):
     return buffer
 
 
+def _csv_time(value):
+    if not value:
+        return ''
+    return format_local_datetime(value)
+
+
 def _slug(name):
     slug = re.sub(r'[^a-zA-Z0-9]+', '-', name).strip('-').lower()
     return slug or 'project'
@@ -63,8 +70,8 @@ def _task_fields(task):
         'project_name': task['project_name'],
         'task_id': task['task_id'],
         'task_name': task['task_name'],
-        'start_time': task['start_time'] or '',
-        'end_time': task['end_time'] or '',
+        'start_time': _csv_time(task['start_time']),
+        'end_time': _csv_time(task['end_time']),
         'total_seconds': task['total_seconds'] if task['total_seconds'] is not None else '',
         'status': task['status'],
     }
@@ -96,7 +103,7 @@ def _write_with_segments(output, tasks):
                 **fields,
                 'total_seconds': '',
                 'segment_id': entry['id'],
-                'segment_start': entry['start_time'] or '',
-                'segment_end': entry['end_time'] or '',
+                'segment_start': _csv_time(entry['start_time']),
+                'segment_end': _csv_time(entry['end_time']),
                 'duration_seconds': entry['duration_seconds'],
             })
