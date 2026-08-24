@@ -18,6 +18,45 @@
 		return rowBoxes().filter((box) => box.checked);
 	}
 
+	function taskWord(n) {
+		return n === 1 ? "task" : "tasks";
+	}
+
+	function confirmBulkDelete(n, allSelected) {
+		if (allSelected && scope === "log") {
+			return window
+				.appConfirm({
+					title: "Delete entire Task Log?",
+					body: `This will delete every task in the Task Log (${n} ${taskWord(
+						n
+					)}), including all time entries.`,
+					confirmLabel: "Continue",
+				})
+				.then((ok) => {
+					if (!ok) return false;
+					return window.appConfirm({
+						title: "This cannot be undone",
+						body: "Delete the entire Task Log?",
+						confirmLabel: "Delete all tasks",
+					});
+				});
+		}
+
+		if (allSelected && scope === "project") {
+			return window.appConfirm({
+				title: "Delete all tasks in this project?",
+				body: `Delete all ${n} ${taskWord(n)} in “${projectName}”? This cannot be undone.`,
+				confirmLabel: "Delete all in project",
+			});
+		}
+
+		return window.appConfirm({
+			title: "Delete selected tasks?",
+			body: `Delete ${n} selected ${taskWord(n)} and their time entries?`,
+			confirmLabel: "Delete selected",
+		});
+	}
+
 	function sync() {
 		const all = rowBoxes();
 		const selected = selectedBoxes();
@@ -68,41 +107,16 @@
 	});
 
 	form?.addEventListener("submit", (event) => {
+		event.preventDefault();
 		const selected = selectedBoxes();
 		const all = rowBoxes();
-		if (selected.length === 0) {
-			event.preventDefault();
-			return;
-		}
+		if (selected.length === 0) return;
 
-		const allSelected = selected.length === all.length;
-		let ok;
-
-		if (allSelected && scope === "log") {
-			ok =
-				window.confirm(
-					`This will delete every task in the Task Log (${selected.length} task${
-						selected.length === 1 ? "" : "s"
-					}), including all time entries. Continue?`
-				) &&
-				window.confirm("This cannot be undone. Delete the entire Task Log?");
-		} else if (allSelected && scope === "project") {
-			ok = window.confirm(
-				`Delete all ${selected.length} task${
-					selected.length === 1 ? "" : "s"
-				} in “${projectName}”? This cannot be undone.`
-			);
-		} else {
-			ok = window.confirm(
-				`Delete ${selected.length} selected task${
-					selected.length === 1 ? "" : "s"
-				} and their time entries?`
-			);
-		}
-
-		if (!ok) {
-			event.preventDefault();
-		}
+		confirmBulkDelete(selected.length, selected.length === all.length).then(
+			(ok) => {
+				if (ok) form.submit();
+			}
+		);
 	});
 
 	sync();

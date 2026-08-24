@@ -14,6 +14,7 @@
       rel="stylesheet"
       href="{{ url_for('static', filename='css/style.css') }}"
     />
+    <script src="{{ url_for('static', filename='js/app-dialog.js') }}" defer></script>
     {% block scripts %}{% endblock %}
   </head>
   <body>
@@ -35,6 +36,16 @@
       {% endwith %}
       {% block content %}{% endblock %}
     </main>
+    <dialog class="app-dialog" id="app-dialog" aria-labelledby="app-dialog-title">
+      <form method="dialog" class="app-dialog-form">
+        <h2 id="app-dialog-title"></h2>
+        <p class="panel-copy" id="app-dialog-body"></p>
+        <div class="app-dialog-actions">
+          <button type="submit" value="cancel" class="btn btn-ghost" id="app-dialog-cancel">Cancel</button>
+          <button type="submit" value="confirm" class="btn btn-coral" id="app-dialog-confirm">OK</button>
+        </div>
+      </form>
+    </dialog>
     {% if request.endpoint == 'index' %}
     <script src="{{ url_for('static', filename='js/timer.js') }}" defer></script>
     {% endif %}

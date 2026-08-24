@@ -80,7 +80,9 @@
         <td><span class="status-badge status-{{ t.status }}">{{ t.status }}</span></td>
         <td>
           <form method="POST" action="{{ url_for('delete_task') }}" class="form-inline"
-                onsubmit="return confirm('Delete this task and its time entries?');">
+                data-confirm-title="Delete this task?"
+                data-confirm="This will also delete its time entries."
+                data-confirm-label="Delete">
             <input type="hidden" name="task_id" value="{{ t.task_id }}" />
             {% if project_id is defined %}
             <input type="hidden" name="project_id" value="{{ project_id }}" />

@@ -36,7 +36,9 @@
       <td>
         {% if p.task_count == 0 %}
         <form method="POST" action="{{ url_for('delete_project') }}" class="form-inline"
-              onsubmit="return confirm('Delete this project?');">
+              data-confirm-title="Delete project?"
+              data-confirm="This cannot be undone."
+              data-confirm-label="Delete">
           <input type="hidden" name="project_id" value="{{ p.id }}" />
           <button type="submit" class="btn btn-ghost">Delete</button>
         </form>
@@ -60,7 +62,7 @@
   </tbody>
 </table>
 
-<dialog class="export-dialog" id="export-dialog" aria-labelledby="export-dialog-title">
+<dialog class="app-dialog" id="export-dialog" aria-labelledby="export-dialog-title">
   <form method="GET" action="{{ url_for('export_csv') }}" class="export-dialog-form">
     <h2 id="export-dialog-title">Export CSV</h2>
     <p class="panel-copy">
@@ -72,7 +74,7 @@
       <input type="checkbox" name="segments" value="1" id="export-segments" />
       Time entry rows
     </label>
-    <div class="export-dialog-actions">
+    <div class="app-dialog-actions">
       <button type="button" class="btn btn-ghost" id="export-cancel">Cancel</button>
       <button type="submit" class="btn btn-coral">Export CSV</button>
     </div>
