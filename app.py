@@ -300,9 +300,6 @@ def register_routes(app):
     app.add_url_rule('/projects/create', 'create_project', create_project, methods=['POST'])
     app.add_url_rule('/projects/delete', 'delete_project', delete_project, methods=['POST'])
 
-
-app = create_app()
-
-
 if __name__ == '__main__':
+    app = create_app()
     app.run(debug=True)
