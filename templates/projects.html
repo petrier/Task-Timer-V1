@@ -8,11 +8,12 @@
 
 <form method="POST" action="{{ url_for('create_project') }}" class="inline-form">
   <div class="field">
-    <h3>Project name</h3>
-    <input type="text" name="name" placeholder="New project name" aria-label="Project name" required />
+    <input type="text" name="name" placeholder="New project name" aria-label="New project name" required />
   </div>
   <button type="submit" class="btn btn-coral">Create project</button>
 </form>
+
+<p class="muted table-note">Only projects with no tasks can be deleted.</p>
 
 <table class="data-table">
   <thead>

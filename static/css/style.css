@@ -543,6 +543,10 @@ h3 {
 	font-size: 0.875rem;
 }
 
+.table-note {
+	margin: -2px 0 16px 10px;
+}
+
 .breadcrumb {
 	margin-bottom: 12px;
 	font-size: 0.875rem;
