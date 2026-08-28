@@ -1,19 +1,61 @@
 # Task Timer
 
-A lightweight local time tracker for projects and tasks. You don't need any accounts or external services, just Python running. This small Flask app runs on your machine and stores everything in a local SQLite file/db that sits inside the project folder.
+## The App Summary
 
-I originally built a simpler version of this app to track work that needed very specific timing for tasks, with just pause and continue option on single **tasks**. In a way the first version was just an advanced version of using timer and a notepad. I used this mainly in AI training work where I wanted to log very specific work time for tasks. I expanded this with a project/tasks structure that allows for more comprehensive record keeping for projects and tasks.
+- A lightweight local time tracker for projects and tasks. Track your projects and tasks locally without external services, you only need to have Python running.
+- This small Flask app runs on your machine and stores everything in a local SQLite file/db that sits inside the project folder.
+- Tasks are what you time, and you use projects to group them.
+- It's a simple app, but you control all the data. You easily backup your whole db, and store that anywhere you want.
+- You also have a CSV export option, that can be used for archiving projects and for integrating data with almost any other tool. CSV export offers also the option to include individual segment times, if you need very granular data.
+- The app is also very light to run.
 
-Basically **tasks** are what you time, and you use **projects** to group them so you can keep an easy record of what you worked on. It's a simple app, but the point is you control all the data, you can backup the database anywhere you want super easy, and it's very light to run.
+Below is a description of the development of the app, and related agentic dev experiments. If you want to **skip it**, you can continue reading about the main specs of the app from **[Why use this](#why-use-this-app)** onwards.
 
-## Why use this
+---
 
-- This a **local only** project meaning all the data stays on your computer in `database/timer.db`
+## Short story of the process
+
+I originally built a much simpler version of this app to track work that needed very specific task durations. The original app was basically just a quickly mocked up tool with pause and continue option on single tasks. In a way the first version was just an advanced version of using a manual timer and a notepad to jot down work time. I used that tool mainly in AI training work where I wanted to log very specific work time for tasks.
+
+Since I found this app useful in general, the idea of expanding it further with a wider projects/tasks structure seemed like a good idea. This expansion was also a good chance to experiment with the iterative and collaborative human/agent development process. I also wanted to experiment with creating a greenfield one-shot version of the app.
+
+Since the project was constantly growing, as I was coming up with new ideas for functions and extensions all the time, I did not know when a "ready" version of the app would arrive. At the same time I needed a fixed point for extracting the specs for the greenfield agent one-shot run. I needed to pause the development process for a moment and freeze a version to have a clear one-to-one comparison point between the two versions. I did this before I had done the database foundation refactoring, or changed the Task Log structure or created the CSV export. At this stage the project was complex enough that it was valuable to test various things and see other solutions.
+
+### What this repo contains
+
+- The application in this repo is the version that I've been developing feature by feature, layer by layer, from the ground up. I've worked so far primarily with the Cursor agent, mostly running with the Composer 2.5 model, switching later to Grok 4.6. My usual set-up is running the Cursor agent in its own window while I monitor and manually edit the code in VS Code. I use VS Code because of habit, and it's lighter to run than the Cursor IDE.
+- This repo contains the main development line of the project, and has been developed considerably further than the monolith snapshot or the greenfield agent run.
+- The comparison between versions was done between the agent-run version and the monolith snapshot. See details below.
+
+### Monolith vs the greenfield one-shot agent-run
+
+- The core idea of the greenfield one-shot run experiment was that the agent/harness was presented with a very detailed, but stack-agnostic [spec doc](https://github.com/petrier/task-timer-claude-oneshot-supervised/blob/main/docs/FUNCTIONAL_SPEC.md), so it could decide the architecture of the app on its own.
+- This [monolith snapshot tag](https://github.com/petrier/Task_Timer/tree/snapshot/monolith) is the earlier version of the app that was used as the baseline for the detailed spec docs, which were the base for the greenfield one-shot Claude Code run.
+- This [independent repo](https://github.com/petrier/task-timer-claude-oneshot-supervised) contains the app that Claude Code (running solely Opus 5) came up with. I used a Docker Container restricting the agent to work within set boundaries. The .devcontainer was a modified version of the Anthropic's own [.devcontainer template](https://github.com/anthropics/claude-code/tree/main/.devcontainer) (downloaded/accessed Aug 9, 2026).
+
+### Greenfield one-shot results and learnings
+
+- Claude Code decided on a stack that was almost identical to the original app (Flask, SQLite).
+- Once presented with a clear structure, detailed functions and behaviours, data model, etc, the agent/harness opted for a neatly modularized structure. While this is informative for future development, I felt it was still unneeded for an app of this size, at least for the time being.
+- The app created by Claude also gave other valuable pointers, mainly for reinforcing or improving certain functions or parameters, many of which I did decide to adopt. The details can be found mainly from this [commit](https://github.com/petrier/Task_Timer/commit/b19afec109f566d7a6feecb51a0f746f484dd589).
+- The agent-run repo has also extensive [documentation](https://github.com/petrier/task-timer-claude-oneshot-supervised/blob/main/docs/EXPERIMENT_LOG.md) of the agent's dev process, and a [comparison](https://github.com/petrier/task-timer-claude-oneshot-supervised/blob/main/docs/COMPARISON.md) with the monolith snapshot.
+
+### Notes on the overall process
+
+- In most cases the traditional iterative dev process working layer by layer, expanding the structure and adding functionality as you go, is the only solution. It's hard to write out a detailed spec (like [this](https://github.com/petrier/task-timer-claude-oneshot-supervised/blob/main/docs/FUNCTIONAL_SPEC.md)) right off the bat if you don't know exactly what you want down to the last detail, which is usually not possible. A one-shot run can obviously work with much less detail. This spec was extracted from a working app, so it goes a lot further than it strictly needed to.
+- Using greenfield one-shot builds can, once you have reached a sufficient level of complexity, either reinforce or challenge your stack or architecture choices or offer various other ideas for improvements.
+
+---
+
+## Why use this app
+
+- This is a locally run application, meaning all the data stays on your computer in `database/timer.db`.
 - You only need a **minimal setup** with Python plus one dependency (Flask). SQLite is included with Python.
-- You have **reasonable level of flexibility** for a small app of this scale with unlimited tasks for any amount of projects, and clear overviews of the projects and tasks in UI.
-- **You also have multiple timers in the main timer UI** which simply means that you can add several task rows, but crucially, and by design, **you can run only one at a time**.
-- **Segment timing** is was key feature for me from the get go. As you start, stop, and resume tasks, the time entries are saved per segment.
-- There's a simple backup function that creates a copy of your whole database, plus CSV export for a project or everything.
+- You have a **reasonable level of flexibility** for a small app of this scale with unlimited tasks for any amount of projects, and clear overviews of the projects and tasks in the UI.
+- You can have **multiple timers** in the main timer UI, but by design you can **run only one at a time**.
+- Segment timing was a key feature from the get go. As you start, stop, and resume tasks, the time entries are saved per segment. These are aggregated to total time in the end, but the segments are accessible data as well.
+- There's a simple backup function that creates a copy of your whole database.
+- You have also a CSV export option, both for individual projects or all of them, with the additional option of including segment times separately.
 
 ## Requirements
 
@@ -25,8 +67,8 @@ Basically **tasks** are what you time, and you use **projects** to group them so
 Clone the repository, then install the required libraries from `requirements.txt`:
 
 ```bash
-git clone https://github.com/petrier/Timer_app.git
-cd Timer_app
+git clone https://github.com/petrier/Task_Timer
+cd Task_Timer
 pip install -r requirements.txt
 ```
 
@@ -69,28 +111,32 @@ On first run, the app creates `database/timer.db` automatically within the proje
 
 Only one timer runs at a time. Starting another task automatically stops the current one.
 
-![1785910583107](image/README/1785910583107.png)
+![1787906592243](image/README/1787906592243.png)
 
 ### Projects page
 
 Create and manage projects. Project names link to that project’s task log. A project can only be deleted when it has no tasks.
 
-![1785910642379](image/README/1785910642379.png)
+![1787906641043](image/README/1787906641043.png)
 
 ### Task Log
 
 View all tasks in one sortable table across every project. By default, open tasks appear first (the most recently started first), then closed tasks with the most recently closed first. Sort by project, task ID, name, start, end, total time, or status. Project names link to that project’s task log.
 
-![1785910701331](image/README/1785910701331.png)
+![1787906672160](image/README/1787906672160.png)
 
 ### Individual Project View with Task List
 
-![1785910736203](image/README/1785910736203.png)
+![1787906819634](image/README/1787906819634.png)
+
+### Backup & Export
+
+![1787906930566](image/README/1787906930566.png)
 
 ## Project structure
 
 ```
-Timer_app/
+Task_Timer/
 ├── app.py              # Flask routes (thin handlers)
 ├── database/           # Connection, schema, queries, timing; timer.db at runtime
 │   ├── connection.py
@@ -110,7 +156,7 @@ Timer_app/
 
 ## Data
 
-All data is stored locally in SQLite at `database/timer.db`. Use **Backup & Export** in the nav to download a dated `.db` copy (for example `timer-2026-07-10.db`) or a CSV of one project or all projects. Restore from the `.db` file only — CSV is a human-readable archive, not an import. Your live database is not modified by either download. Stop any running timers first if you want the current segment included; only completed Start→Stop cycles are written to the database.
+All data is stored locally in SQLite at `database/timer.db`. Use **Backup & Export** in the nav to download a dated `.db` copy (for example `timer-2026-07-10.db`) or a CSV of one project or all projects. Restore from the `.db` file only. CSV file export is only for archiving projects or integrating data with other apps. You can't import CSV files. Your live database is not modified by either download. Stop any running timers first if you want the current segment included; only completed Start→Stop cycles are written to the database.
 
 To reset the database during development, delete `database/timer.db` and restart the app. Schema version 2 is applied automatically on startup (see `docs/SCHEMA.md`).
 
