@@ -127,9 +127,13 @@ View all tasks in one sortable table across every project. By default, open task
 
 ### Individual Project View with Task List
 
+View project specifc tasks in one sortable table. By default, open tasks appear first (the most recently started first), then closed tasks with the most recently closed first. Sort by task ID, name, start, end, total time, or status.
+
 ![1787906819634](image/README/1787906819634.png)
 
 ### Backup & Export
+
+Backup downloads a copy of the SQLite database that can be used for backup and restore. Stop a running timer if you want the current segment to be included. Paused tasks are stored.
 
 ![1787906930566](image/README/1787906930566.png)
 
