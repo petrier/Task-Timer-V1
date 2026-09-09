@@ -59,7 +59,7 @@ Since the project was constantly growing, as I was coming up with new ideas for 
 
 ## Requirements
 
-- Python **3.10 or newer** (developed and tested with 3.13.2; any recent 3.x close to that should work)
+- Python **3.11 or newer** (developed and tested with 3.13.2; any recent 3.x close to that should work)
 - pip
 
 ## Installation
