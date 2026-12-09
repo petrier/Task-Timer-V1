@@ -30,14 +30,14 @@ Since the project was constantly growing, as I was coming up with new ideas for 
 ### Monolith vs the greenfield one-shot agent-run
 
 - The core idea of the greenfield one-shot run experiment was that the agent/harness was presented with a very detailed, but stack-agnostic [spec doc](https://github.com/petrier/task-timer-claude-oneshot-supervised/blob/main/docs/FUNCTIONAL_SPEC.md), so it could decide the architecture of the app on its own.
-- This [monolith snapshot tag](https://github.com/petrier/Task_Timer/tree/snapshot/monolith) is the earlier version of the app that was used as the baseline for the detailed spec docs, which were the base for the greenfield one-shot Claude Code run.
+- This [monolith snapshot tag](https://github.com/petrier/Task-Timer-V1/tree/snapshot/monolith) is the earlier version of the app that was used as the baseline for the detailed spec docs, which were the base for the greenfield one-shot Claude Code run.
 - This [independent repo](https://github.com/petrier/task-timer-claude-oneshot-supervised) contains the app that Claude Code (running solely Opus 5) came up with. I used a Docker Container restricting the agent to work within set boundaries. The .devcontainer was a modified version of the Anthropic's own [.devcontainer template](https://github.com/anthropics/claude-code/tree/main/.devcontainer) (downloaded/accessed Aug 9, 2026).
 
 ### Greenfield one-shot results and learnings
 
 - Claude Code decided on a stack that was almost identical to the original app (Flask, SQLite).
 - Once presented with a clear structure, detailed functions and behaviours, data model, etc, the agent/harness opted for a neatly modularized structure. While this is informative for future development, I felt it was still unneeded for an app of this size, at least for the time being.
-- The app created by Claude also gave other valuable pointers, mainly for reinforcing or improving certain functions or parameters, many of which I did decide to adopt. The details can be found mainly from this [commit](https://github.com/petrier/Task_Timer/commit/b19afec109f566d7a6feecb51a0f746f484dd589).
+- The app created by Claude also gave other valuable pointers, mainly for reinforcing or improving certain functions or parameters, many of which I did decide to adopt. The details can be found mainly from this [commit](https://github.com/petrier/Task-Timer-V1/commit/b19afec109f566d7a6feecb51a0f746f484dd589).
 - The agent-run repo has also extensive [documentation](https://github.com/petrier/task-timer-claude-oneshot-supervised/blob/main/docs/EXPERIMENT_LOG.md) of the agent's dev process, and a [comparison](https://github.com/petrier/task-timer-claude-oneshot-supervised/blob/main/docs/COMPARISON.md) with the monolith snapshot.
 
 ### Notes on the overall process
@@ -67,8 +67,8 @@ Since the project was constantly growing, as I was coming up with new ideas for 
 Clone the repository, then install the required libraries from `requirements.txt`:
 
 ```bash
-git clone https://github.com/petrier/Task_Timer
-cd Task_Timer
+git clone https://github.com/petrier/Task-Timer-V1
+cd Task-Timer-V1
 pip install -r requirements.txt
 ```
 
@@ -140,7 +140,7 @@ Backup downloads a copy of the SQLite database that can be used for backup and r
 ## Project structure
 
 ```
-Task_Timer/
+Task-Timer-V1/
 ├── app.py              # Flask routes (thin handlers)
 ├── database/           # Connection, schema, queries, timing; timer.db at runtime
 │   ├── connection.py
