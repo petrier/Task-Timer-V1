@@ -96,6 +96,18 @@ python app.py
 
 Open [http://127.0.0.1:5000](http://127.0.0.1:5000) in your browser.
 
+For development, you can turn on Flask debug mode (auto-reload on code changes and the interactive debugger) by setting `FLASK_DEBUG=1`:
+
+```bash
+# Windows (PowerShell)
+$env:FLASK_DEBUG = "1"; python app.py
+
+# macOS / Linux
+FLASK_DEBUG=1 python app.py
+```
+
+Debug mode is off by default. Never turn it on when the app is reachable from a network.
+
 On first run, the app creates `database/timer.db` automatically within the project folder. That file is gitignored and holds all your projects, tasks, and time entries.
 
 ## How it works

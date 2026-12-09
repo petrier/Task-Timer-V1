@@ -293,4 +293,6 @@ def delete_project():
 
 
 if __name__ == '__main__':
-    app.run(debug=True)
+    # Debug mode (auto-reload + interactive debugger) is opt-in: set FLASK_DEBUG=1.
+    # Never enable it when the app is reachable from a network.
+    app.run(debug=os.environ.get('FLASK_DEBUG') == '1')
