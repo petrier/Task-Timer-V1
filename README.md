@@ -1,5 +1,7 @@
 # Task Timer
 
+> **Status: not actively maintained.** The app works as described below (last tested with Python 3.13 and Flask 3.1), but no further updates are planned, and issues or pull requests will not get a response.
+
 ## The App Summary
 
 - A lightweight local time tracker for projects and tasks. Track your projects and tasks locally without external services, you only need to have Python running.
