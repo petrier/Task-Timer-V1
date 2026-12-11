@@ -186,4 +186,6 @@ Also, the supported way to run this is `python app.py` from the project root. Ti
 
 ## License
 
-No license specified yet. Use and adapt as you see fit for personal use.
+Copyright © 2026 Petri Ilmari Hoffrén (formerly Ruikka). All rights reserved.
+
+The source is public for viewing only. No permission is granted to use, copy, modify, or distribute it.
