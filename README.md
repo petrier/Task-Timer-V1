@@ -188,4 +188,4 @@ Also, the supported way to run this is `python app.py` from the project root. Ti
 
 Copyright © 2026 Petri Ilmari Hoffrén (formerly Ruikka). All rights reserved.
 
-The source is public for viewing only. No permission is granted to use, copy, modify, or distribute it.
+The source is public for viewing only. Beyond what GitHub's Terms of Service allow (viewing and forking on GitHub), no permission is granted to use, copy, modify, or distribute it.The source is public for viewing only. No permission is granted to use, copy, modify, or distribute it.
